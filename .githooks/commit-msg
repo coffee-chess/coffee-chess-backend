@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -eo pipefail
+
+# Gitmoji with an optional emoji presentation selector (U+FE0F).
+icons='🎨|⚡|🔥|🐛|🚑|✨|📝|🚀|💄|🎉|✅|🔒|🔐|🔖|🚨|🚧|💚|⬇|⬆|📌|👷|📈|♻|➕|➖'
+icons+='|🔧|🔨|🌐|✏|💩|⏪|🔀|📦|👽|🚚|📄|💥|🍱|♿|💡|🍻|💬|🗃|🔊|🔇|👥|🚸|🏗|📱'
+icons+='|🤡|🥚|🙈|📸|⚗|🔍|🏷|🌱|🚩|🥅|💫|🗑|🛂|🩹|🧐|⚰|🧪|👔|🩺|🧱|🧑‍💻|💸|🧵|🦺|✈|🦖'
+
+validate() {
+    local subject=${1%%$'\n'*} reason
+    if ! [[ $subject =~ ^($icons)(️)?[[:space:]] ]]; then
+        reason="Start with a valid Gitmoji followed by a space."
+    elif ! [[ $subject =~ ^[^[:space:]]+\ #[1-9][0-9]*(\ |$) ]]; then
+        reason="Use a positive issue number such as #123 after the Gitmoji."
+    elif ! [[ $subject =~ ^[^[:space:]]+\ #[0-9]+\ [^[:space:]] ]]; then
+        reason="Add a description after the issue number, separated by one space."
+    else
+        return 0
+    fi
+    echo "${GITHUB_ACTIONS:+::error::}Invalid commit${2:+ $2}. $reason Example: 🐛 #123 fix check" >&2
+    return 1
+}
+
+if [[ $1 == --range ]]; then
+    git log -z --format='%h %B' "$2" -- | (
+        status=0
+        while IFS= read -r -d '' entry; do
+            validate "${entry#* }" "${entry%% *}" || status=1
+        done
+        exit "$status"
+    )
+else
+    validate "$(<"$1")"
+fi
