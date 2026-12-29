@@ -1,0 +1,9 @@
+﻿@model CoffeeChess.Web.Models.ViewModels.ChallengeSettingsViewModel
+@{
+    ViewBag.Title = "Game waiting";
+}
+@await Html.PartialAsync("_GameWaiting");
+@section Scripts
+{
+    <script type="module" src="~/js/game/waiting.js" asp-append-version="true"></script>
+}

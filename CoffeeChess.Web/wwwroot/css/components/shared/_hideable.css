@@ -1,0 +1,9 @@
+﻿.hideable {
+    transition: top 0.7s ease,
+                transform 0.7s ease;
+}
+
+.hideable.hide {
+    top: 110%;
+    transform: translate(-50%, 0);
+}

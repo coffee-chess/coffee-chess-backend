@@ -1,0 +1,111 @@
+﻿.app-header,
+.main-nav {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.app-header {
+    position: relative;
+    z-index: 2;
+}
+
+.main-nav {
+    margin-left: 40px;
+    margin-right: 40px;
+}
+
+.app-header {
+    background: 
+            url("../img/texture-dark-app-header.png"),
+            var(--dark-coffee);
+    background-size: 100% 100%;
+    height: 60px;
+    border-bottom: 5px solid var(--milk-coffee);
+    border-top: 5px solid var(--milk-coffee);
+}
+
+.main-nav {
+    width: 100%;
+}
+
+.nav-link {
+    color: var(--milk-coffee);
+    font-size: 24px;
+    font-family: 'Caprasimo', sans-serif;
+    transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease, opacity 0.3s ease;
+    border-radius: 30px;
+    
+    position: relative;
+    padding: 5px 20px;
+    box-sizing: border-box;
+    text-decoration: none;
+}
+
+.nav-link:hover:hover {
+    color: var(--dark-coffee);
+    background-color: var(--milk-coffee);
+}
+
+.nav-left,
+.nav-right {
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 40px;
+}
+
+.nav-left {
+    justify-content: flex-start;
+}
+
+.nav-right {
+    justify-content: flex-end;
+}
+
+.nav-right .nav-link.hide,
+.nav-right .nav-avatar.hide {
+    opacity: 0;
+    transform: translateX(-20px);
+}
+
+.nav-right .nav-link.not-displayed,
+.nav-right .nav-avatar.not-displayed {
+    display: none;
+}
+
+.nav-logo {
+    width: 45px;
+    height: 45px;
+}
+
+.nav-logo img {
+    width: 100%;
+    height: 100%;
+}
+
+.nav-avatar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    
+    border-radius: 10px;
+    border: 4px solid var(--milk-coffee);
+    padding: 3px;
+    
+    width: 20px;
+    height: 20px;
+    
+    transition: border-color 0.3s ease, transform 0.3s ease, opacity 0.3s ease;
+}
+
+.nav-avatar:hover {
+    border: 4px solid var(--milk-coffee-unselected);
+}
+
+.nav-avatar img {
+    width: 100%;
+    height: 100%;
+}

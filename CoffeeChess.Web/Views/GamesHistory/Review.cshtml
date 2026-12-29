@@ -1,0 +1,11 @@
+﻿@{
+    ViewBag.Title = "Game Review";
+}
+
+@await Html.PartialAsync("_Review");
+@section Scripts
+{
+    <script src="~/lib/chess.js/chess.min.js"></script>
+    <script src="~/lib/chessboardjs/chessboard-1.0.0.js"></script>
+    <script type="module" src="~/js/game/read/review.js"></script>
+}
