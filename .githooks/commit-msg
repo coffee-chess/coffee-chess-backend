@@ -2,14 +2,12 @@
 set -eo pipefail
 
 # Gitmoji with an optional emoji presentation selector (U+FE0F).
-icons='🎨|⚡|🔥|🐛|🚑|✨|📝|🚀|💄|🎉|✅|🔒|🔐|🔖|🚨|🚧|💚|⬇|⬆|📌|👷|📈|♻|➕|➖'
-icons+='|🔧|🔨|🌐|✏|💩|⏪|🔀|📦|👽|🚚|📄|💥|🍱|♿|💡|🍻|💬|🗃|🔊|🔇|👥|🚸|🏗|📱'
-icons+='|🤡|🥚|🙈|📸|⚗|🔍|🏷|🌱|🚩|🥅|💫|🗑|🛂|🩹|🧐|⚰|🧪|👔|🩺|🧱|🧑‍💻|💸|🧵|🦺|✈|🦖'
+icons='✨|🐛|♻|🧪|👷|📝|🔧'
 
 validate() {
     local subject=${1%%$'\n'*} reason
     if ! [[ $subject =~ ^($icons)(️)?[[:space:]] ]]; then
-        reason="Start with a valid Gitmoji followed by a space."
+        reason="Start with one of ✨ 🐛 ♻️ 🧪 👷 📝 🔧 followed by a space."
     elif ! [[ $subject =~ ^[^[:space:]]+\ #[1-9][0-9]*(\ |$) ]]; then
         reason="Use a positive issue number such as #123 after the Gitmoji."
     elif ! [[ $subject =~ ^[^[:space:]]+\ #[0-9]+\ [^[:space:]] ]]; then

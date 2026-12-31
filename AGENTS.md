@@ -1,7 +1,7 @@
 # git
 
 - after each step (adding functionality, tests or classes, removing comments, etc.), if the project builds successfully (including lint checks, excluding tests), create a commit, even if you think the change is small
-- commits should be named in some kind of a [Gitmoji](https://gitmoji.dev) style like `<gitmoji> #<issue-number> <message>`. The message should start with an action, e.g.
+- use `<gitmoji> #<issue-number> <message>` for commits. Allowed [Gitmoji](https://gitmoji.dev) are ✨ (features), 🐛 (fixes), ♻️ (refactoring and performance), 🧪 (tests), 👷 (CI/CD), 📝 (documentation) and 🔧 (maintenance). The message should start with an action, e.g.
     - `🐛 #123 check the rule before making a move`
     - `✨ #124 add color selection`
     - `♻️ #125 extract search functionality into an interface`
