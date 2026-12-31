@@ -1,0 +1,33 @@
+name: Link issue to pull request
+
+on:
+  pull_request:
+    types: [opened, reopened, edited, synchronize]
+
+permissions:
+  pull-requests: write
+
+concurrency:
+  group: link-issue-${{ github.event.pull_request.number }}
+
+jobs:
+  link:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        with:
+          script: |
+            const params = { ...context.repo, pull_number: context.payload.pull_request.number }
+            const { data: pr } = await github.rest.pulls.get(params)
+            const match = pr.head.ref.match(/^(?:feat|ci|refactor|fix|docs)\/([1-9]\d*)-.+$/)
+            if (!match) return
+
+            const number = match[1]
+            const body = pr.body ?? ''
+            const closing = new RegExp(`(?:^|\\s)(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?):?\\s+#${number}\\b`, 'i')
+            if (closing.test(body)) return
+
+            await github.rest.pulls.update({
+              ...params,
+              body: body + (body ? '\n\n' : '') + `Closes #${number}`
+            })

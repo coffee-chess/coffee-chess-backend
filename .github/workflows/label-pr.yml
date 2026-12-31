@@ -32,7 +32,7 @@ jobs:
             const has = emoji => commits.some(c => c.commit.message.startsWith(emoji))
             const branch = pr.head.ref
             const rules = [
-              ['feature', '597a57', branch.startsWith('feature/') || has('✨')],
+              ['feature', '597a57', branch.startsWith('feat/') || has('✨')],
               ['bug', 'b35b5b', branch.startsWith('fix/') || has('🐛')],
               ['ci', '676a90', branch.startsWith('ci/') || has('👷')],
               ['domain', 'ffcba8', touches('CoffeeChess.Domain/')],
