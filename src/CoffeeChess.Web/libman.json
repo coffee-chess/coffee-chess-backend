@@ -19,7 +19,7 @@
       ]
     },
     {
-      "library": "microsoft-signalr@8.0.7",
+      "library": "microsoft-signalr@11.0.0",
       "destination": "wwwroot/lib/signalr",
       "files": [
         "signalr.min.js"
