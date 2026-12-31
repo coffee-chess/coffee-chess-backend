@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -eo pipefail
+
+validate() {
+    local LC_ALL=C
+    local pattern='^(feat|ci|refactor|fix|docs)/[1-9][0-9]*-[a-z0-9]+(-[a-z0-9]+)*$'
+    if ! [[ $1 =~ $pattern ]]; then
+        echo "Invalid branch '$1'. Expected <feat|ci|refactor|fix|docs>/<issue-number>-<description> in lowercase kebab-case, e.g. fix/123-validate-move." >&2
+        return 1
+    fi
+}
+
+if [[ $1 == --branch ]]; then
+    validate "$2"
+    exit
+fi
+
+while read -r _ local_sha remote_ref _; do
+    [[ $local_sha =~ ^0+$ ]] && continue
+    case "$remote_ref" in
+        refs/heads/main|refs/heads/develop) continue ;;
+        refs/heads/*) validate "${remote_ref#refs/heads/}" ;;
+    esac
+done
