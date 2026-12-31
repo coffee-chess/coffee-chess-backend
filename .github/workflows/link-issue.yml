@@ -19,7 +19,7 @@ jobs:
           script: |
             const params = { ...context.repo, pull_number: context.payload.pull_request.number }
             const { data: pr } = await github.rest.pulls.get(params)
-            const match = pr.head.ref.match(/^[^/]+\/([1-9]\d*)-.+$/)
+            const match = pr.head.ref.match(/^(?:feat|ci|refactor|fix|docs)\/([1-9]\d*)-.+$/)
             if (!match) return
 
             const number = match[1]
