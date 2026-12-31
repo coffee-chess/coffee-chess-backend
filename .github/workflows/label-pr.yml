@@ -35,10 +35,10 @@ jobs:
               ['feature', '597a57', branch.startsWith('feat/') || has('✨')],
               ['bug', 'b35b5b', branch.startsWith('fix/') || has('🐛')],
               ['ci', '676a90', branch.startsWith('ci/') || has('👷')],
-              ['domain', 'ffcba8', touches('CoffeeChess.Domain/')],
-              ['application', 'ffcba8', touches('CoffeeChess.Application/')],
-              ['infrastructure', 'ffcba8', touches('CoffeeChess.Infrastructure/')],
-              ['web', 'ffcba8', touches('CoffeeChess.Web/')]
+              ['domain', 'ffcba8', touches('src/CoffeeChess.Domain/')],
+              ['application', 'ffcba8', touches('src/CoffeeChess.Application/')],
+              ['infrastructure', 'ffcba8', touches('src/CoffeeChess.Infrastructure/')],
+              ['web', 'ffcba8', touches('src/CoffeeChess.Web/')]
             ]
 
             const existing = await github.paginate(issues.listLabelsForRepo, context.repo)

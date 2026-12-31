@@ -3,7 +3,7 @@
     image: coffeechess-app:1.0.0-alpha
     build:
       context: .
-      dockerfile: CoffeeChess.Web/Dockerfile
+      dockerfile: src/CoffeeChess.Web/Dockerfile
     environment:
       ConnectionStrings__DefaultConnection: "Host=postgres-db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
       ConnectionStrings__RedisConnection: "redis-db:6379"

@@ -3,7 +3,7 @@
   "defaultProvider": "cdnjs",
   "libraries": [
     {
-      "library": "..\\lib-patches\\chessboardjs\\",
+      "library": "../../lib-patches/chessboardjs/",
       "provider": "filesystem",
       "destination": "wwwroot/lib/chessboardjs/",
       "files": [
