@@ -1,2 +1,2 @@
-CoffeeChess.Web/wwwroot/lib/** linguist-vendored
+src/CoffeeChess.Web/wwwroot/lib/** linguist-vendored
 lib-patches/** linguist-vendored

@@ -6,14 +6,14 @@ EXPOSE 8081
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 ARG BUILD_CONFIGURATION=Release
-WORKDIR /src
-COPY ["CoffeeChess.Web/CoffeeChess.Web.csproj", "CoffeeChess.Web/"]
-COPY ["CoffeeChess.Domain/CoffeeChess.Domain.csproj", "CoffeeChess.Domain/"]
-COPY ["CoffeeChess.Infrastructure/CoffeeChess.Infrastructure.csproj", "CoffeeChess.Infrastructure/"]
-COPY ["CoffeeChess.Application/CoffeeChess.Application.csproj", "CoffeeChess.Application/"]
-RUN dotnet restore "CoffeeChess.Web/CoffeeChess.Web.csproj"
-COPY . .
-WORKDIR "/src/CoffeeChess.Web"
+WORKDIR /repo
+COPY ["src/CoffeeChess.Web/CoffeeChess.Web.csproj", "src/CoffeeChess.Web/"]
+COPY ["src/CoffeeChess.Domain/CoffeeChess.Domain.csproj", "src/CoffeeChess.Domain/"]
+COPY ["src/CoffeeChess.Infrastructure/CoffeeChess.Infrastructure.csproj", "src/CoffeeChess.Infrastructure/"]
+COPY ["src/CoffeeChess.Application/CoffeeChess.Application.csproj", "src/CoffeeChess.Application/"]
+RUN dotnet restore "src/CoffeeChess.Web/CoffeeChess.Web.csproj"
+COPY src/ src/
+WORKDIR "/repo/src/CoffeeChess.Web"
 RUN dotnet build "./CoffeeChess.Web.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
 FROM build AS publish
