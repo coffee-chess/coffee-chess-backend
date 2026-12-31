@@ -1,0 +1,68 @@
+name: Label pull requests
+
+on:
+  pull_request:
+    branches: [develop]
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  pull-requests: write
+
+concurrency:
+  group: label-pr-${{ github.event.pull_request.number }}
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        with:
+          script: |
+            const { pulls, issues } = github.rest
+            const pr = context.payload.pull_request
+            const params = { ...context.repo, pull_number: pr.number, per_page: 100 }
+            const files = await github.paginate(pulls.listFiles, params)
+            const commits = await github.paginate(pulls.listCommits, params)
+            if (files.length < pr.changed_files || commits.length < pr.commits) {
+              throw new Error('Incomplete GitHub API results. Labels were left unchanged.')
+            }
+
+            const paths = files.flatMap(f => [f.filename, f.previous_filename].filter(Boolean))
+            const touches = prefix => paths.some(path => path.startsWith(prefix))
+            const has = emoji => commits.some(c => c.commit.message.startsWith(emoji))
+            const branch = pr.head.ref
+            const rules = [
+              ['feature', '597a57', branch.startsWith('feature/') || has('✨')],
+              ['bug', 'b35b5b', branch.startsWith('fix/') || has('🐛')],
+              ['ci', '676a90', branch.startsWith('ci/') || has('👷')],
+              ['domain', 'ffcba8', touches('CoffeeChess.Domain/')],
+              ['application', 'ffcba8', touches('CoffeeChess.Application/')],
+              ['infrastructure', 'ffcba8', touches('CoffeeChess.Infrastructure/')],
+              ['web', 'ffcba8', touches('CoffeeChess.Web/')]
+            ]
+
+            const existing = await github.paginate(issues.listLabelsForRepo, context.repo)
+            for (const [name, color] of rules) {
+              const label = existing.find(l => l.name.toLowerCase() === name)
+              if (!label) {
+                try {
+                  await issues.createLabel({ ...context.repo, name, color })
+                } catch (error) {
+                  // Another PR may have created the same label concurrently.
+                  if (!error.errors?.some(e => e.code === 'already_exists')) throw error
+                }
+              } else if (label.color.toLowerCase() !== color) {
+                await issues.updateLabel({ ...context.repo, name, color })
+              }
+            }
+
+            const issue = { ...context.repo, issue_number: pr.number }
+            const current = await github.paginate(issues.listLabelsOnIssue, issue)
+            const names = new Set(current.map(label => label.name.toLowerCase()))
+            const labels = rules.filter(([name, , match]) => match && !names.has(name))
+            if (labels.length) {
+              await issues.addLabels({ ...issue, labels: labels.map(([name]) => name) })
+            }
+            for (const [name, , match] of rules) {
+              if (!match && names.has(name)) await issues.removeLabel({ ...issue, name })
+            }
