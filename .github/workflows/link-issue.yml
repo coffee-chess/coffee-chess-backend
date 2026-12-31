@@ -5,6 +5,7 @@ on:
     types: [opened, reopened, edited, synchronize]
 
 permissions:
+  issues: write
   pull-requests: write
 
 concurrency:
@@ -25,9 +26,33 @@ jobs:
             const number = match[1]
             const body = pr.body ?? ''
             const closing = new RegExp(`(?:^|\\s)(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?):?\\s+#${number}\\b`, 'i')
-            if (closing.test(body)) return
+            if (!closing.test(body)) {
+              await github.rest.pulls.update({
+                ...params,
+                body: body + (body ? '\n\n' : '') + `Closes #${number}`
+              })
+            }
 
-            await github.rest.pulls.update({
-              ...params,
-              body: body + (body ? '\n\n' : '') + `Closes #${number}`
-            })
+            const { repository: { issue } } = await github.graphql(`
+              query($owner: String!, $repo: String!, $number: Int!) {
+                repository(owner: $owner, name: $repo) {
+                  issue(number: $number) {
+                    id
+                    closedByPullRequestsReferences(first: 10) {
+                      nodes { id }
+                    }
+                  }
+                }
+              }
+            `, { ...context.repo, number: Number(number) })
+
+            if (!issue) throw new Error(`Issue #${number} not found`)
+            if (issue.closedByPullRequestsReferences.nodes.some(ref => ref.id === pr.node_id)) return
+
+            await github.graphql(`
+              mutation($issue: ID!, $pr: ID!) {
+                addCloseIssueReferences(input: { issueId: $issue, pullRequestIds: [$pr] }) {
+                  issue { number }
+                }
+              }
+            `, { issue: issue.id, pr: pr.node_id })
