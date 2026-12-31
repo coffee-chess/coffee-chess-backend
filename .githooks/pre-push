@@ -3,9 +3,9 @@ set -eo pipefail
 
 validate() {
     local LC_ALL=C
-    local pattern='^(feat|ci|refactor|fix|docs)/[1-9][0-9]*-[a-z0-9]+(-[a-z0-9]+)*$'
+    local pattern='^(feat|fix|refactor|test|ci|docs|chore)/[1-9][0-9]*-[a-z0-9]+(-[a-z0-9]+)*$'
     if ! [[ $1 =~ $pattern ]]; then
-        echo "Invalid branch '$1'. Expected <feat|ci|refactor|fix|docs>/<issue-number>-<description> in lowercase kebab-case, e.g. fix/123-validate-move." >&2
+        echo "Invalid branch '$1'. Expected <feat|fix|refactor|test|ci|docs|chore>/<issue-number>-<description> in lowercase kebab-case, e.g. fix/123-validate-move." >&2
         return 1
     fi
 }
