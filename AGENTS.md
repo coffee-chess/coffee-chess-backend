@@ -23,7 +23,7 @@ The repository does not enforce any branch naming conventions.
 
 Branch names should follow the template
 
-`<feat|ci|refactor|fix|docs>/<issue-number>-<description>`
+`<feat|fix|refactor|test|ci|docs|chore>/<issue-number>-<description>`
 
 e.g.
 
@@ -34,7 +34,7 @@ e.g.
 Branches that do not follow this convention must be rejected.
 ```
 
-- issue branches should be named like `<feat|fix|refactor|ci|docs>/<issue-number>-<message>`. The message should start with an action, e.g.
+- issue branches should be named like `<feat|fix|refactor|test|ci|docs|chore>/<issue-number>-<message>`. The message should start with an action, e.g.
     - `refactor/134-move-projects-to-src`
     - `ci/135-validate-commit-messages`
 - there are two long-lived branches, `main` and `develop`. Every pull request goes from an issue branch into `develop`
