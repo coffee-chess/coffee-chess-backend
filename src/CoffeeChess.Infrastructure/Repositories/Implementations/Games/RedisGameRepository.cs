@@ -32,7 +32,7 @@ public class RedisGameRepository(
         if (redisValue.IsNullOrEmpty)
             return null;
 
-        return JsonSerializer.Deserialize<Game>(redisValue!, GameSerializationOptions);
+        return JsonSerializer.Deserialize<Game>(redisValue.ToString(), GameSerializationOptions);
     }
 
     public async Task AddAsync(Game game, CancellationToken cancellationToken = default)

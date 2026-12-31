@@ -32,7 +32,7 @@ public class RedisChatRepository(
         var chat = new Chat(gameId!);
         foreach (var entry in await _database.ListRangeAsync(GetChatKey(id)))
         {
-            var message = JsonSerializer.Deserialize<ChatMessage>(entry!, ChatMessageSerializationOptions);
+            var message = JsonSerializer.Deserialize<ChatMessage>(entry.ToString(), ChatMessageSerializationOptions);
             // TODO: don't use a reflection
             var messagesField = typeof(Chat).GetField(
                 "_messages", BindingFlags.NonPublic | BindingFlags.Instance)!;
