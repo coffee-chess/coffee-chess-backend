@@ -36,7 +36,7 @@ internal sealed class TestAssertion(
             return null;
         }
         var root = chain.FirstOrDefault(m => m.Parent == calls[0]);
-        if (root == null || root.Name.Identifier.ValueText != "That")
+        if (root == null || root.Name.Identifier.ValueText != "That" || root.Parent == assertion)
         {
             return null;
         }

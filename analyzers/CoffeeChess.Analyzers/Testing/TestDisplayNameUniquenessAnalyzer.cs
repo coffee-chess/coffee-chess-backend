@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace CoffeeChess.Analyzers;
 
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class TestDisplayNameUniquenessAnalyzer() : TestRuleAnalyzer(Error(
+public sealed class TestDisplayNameUniquenessAnalyzer() : TestAnalyzer(Error(
     "CC2006",
     "Use a unique display name for each test of the same type"))
 {

@@ -12,12 +12,7 @@ public sealed class TestClassAnalyzer() : TestRuleAnalyzer(Error(
     "CC2001",
     "Keep one public sealed test class per file, matching the file name and containing only Check"))
 {
-    private protected override System.Action<UnitTest> CreateCheck()
-    {
-        return Check;
-    }
-
-    private void Check(UnitTest test)
+    private protected override void Check(UnitTest test)
     {
         var type = test.Type;
         if (type is not ClassDeclarationSyntax { ParameterList: null, TypeParameterList: null } ||

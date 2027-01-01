@@ -9,12 +9,7 @@ public sealed class TestControlFlowAnalyzer() : TestRuleAnalyzer(Error(
     "CC2008",
     "Keep tests linear without conditions, loops or exception handling"))
 {
-    private protected override System.Action<UnitTest> CreateCheck()
-    {
-        return Check;
-    }
-
-    private void Check(UnitTest test)
+    private protected override void Check(UnitTest test)
     {
         if (test.Method.Body == null)
         {
