@@ -1,4 +1,4 @@
-namespace CoffeeChess.Analyzers.UnitTests.Support;
+namespace CoffeeChess.Analyzers.UnitTests.Help;
 
 internal static class TestSource
 {

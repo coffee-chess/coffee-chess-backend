@@ -1,6 +1,6 @@
 namespace CoffeeChess.Analyzers.UnitTests.Domain.AnalyzerRunner;
 
-using CoffeeChess.Analyzers.UnitTests.Support;
+using CoffeeChess.Analyzers.UnitTests.Help;
 
 public sealed class Analyze_WhenDeclaringValueObject_RejectsMutableState
 {

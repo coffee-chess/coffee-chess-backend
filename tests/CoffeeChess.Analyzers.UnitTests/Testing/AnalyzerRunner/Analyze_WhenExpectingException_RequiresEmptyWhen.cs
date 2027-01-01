@@ -1,6 +1,6 @@
 namespace CoffeeChess.Analyzers.UnitTests.Testing.AnalyzerRunner;
 
-using CoffeeChess.Analyzers.UnitTests.Support;
+using CoffeeChess.Analyzers.UnitTests.Help;
 
 public sealed class Analyze_WhenExpectingException_RequiresEmptyWhen
 {

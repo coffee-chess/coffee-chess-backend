@@ -1,4 +1,4 @@
-namespace CoffeeChess.Analyzers.UnitTests.Support;
+namespace CoffeeChess.Analyzers.UnitTests.Help;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
