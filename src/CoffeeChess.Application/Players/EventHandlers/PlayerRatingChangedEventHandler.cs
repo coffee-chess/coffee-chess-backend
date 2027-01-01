@@ -9,7 +9,6 @@ public class PlayerRatingChangedEventHandler(
 {
     public async Task Handle(PlayerRatingChanged notification, CancellationToken cancellationToken)
     {
-        await notifier.NotifyPlayerRatingChanged(
-            notification.PlayerId, notification.OldRating, notification.NewRating, cancellationToken);
+        await notifier.NotifyPlayerRatingChanged(notification.PlayerId, notification.OldRating, notification.NewRating, cancellationToken);
     }
 }

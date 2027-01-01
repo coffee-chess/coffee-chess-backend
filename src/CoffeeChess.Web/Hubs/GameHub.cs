@@ -28,8 +28,7 @@ public class GameHub(
 
     public async Task PerformGameAction(string gameId, GameActionType gameActionType)
     {
-        var performGameActionCommand = new PerformGameActionCommand(
-            gameId, Context.UserIdentifier!, gameActionType);
+        var performGameActionCommand = new PerformGameActionCommand(gameId, Context.UserIdentifier!, gameActionType);
         await mediator.Send(performGameActionCommand, Context.ConnectionAborted);
     }
 
@@ -39,11 +38,18 @@ public class GameHub(
         var checkForActiveGamesCommand = new CheckForActiveGameCommand(playerId);
         var activeGameId = await mediator.Send(checkForActiveGamesCommand);
         if (!string.IsNullOrEmpty(activeGameId))
-            await Clients.User(playerId).GameStarted(activeGameId);
+        {
+            await Clients
+                .User(playerId)
+                .GameStarted(activeGameId);
+        }
+
         await base.OnConnectedAsync();
     }
-    
+
     private async Task<UserModel> GetUserAsync()
-        => await userManager.GetUserAsync(Context.User!)
-           ?? throw new UserNotFoundException(Context.UserIdentifier!);
+    {
+        return await userManager.GetUserAsync(Context.User!)
+               ?? throw new UserNotFoundException(Context.UserIdentifier!);
+    }
 }

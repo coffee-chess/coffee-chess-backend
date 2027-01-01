@@ -15,7 +15,10 @@ public class GameStartedEventHandler(
     {
         var game = await gameRepository.GetByIdAsync(notification.GameId, cancellationToken);
         if (game == null)
+        {
             throw new NotFoundException(nameof(Game), notification.GameId);
+        }
+
         await notifier.NotifyGameStarted(game.WhitePlayerId, game.BlackPlayerId, game.GameId, cancellationToken);
     }
 }

@@ -14,9 +14,13 @@ public class StringBuilderPgnBuilderService : IPgnBuilderService
         {
             currentPly++;
             if (currentPly % 2 == 0)
+            {
                 sb.Append($"{move}\n");
+            }
             else
+            {
                 sb.Append($"{currentPly / 2 + 1}. {move} ");
+            }
         }
         return sb.ToString();
     }

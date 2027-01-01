@@ -8,7 +8,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CoffeeChess.Web.Controllers;
 
-public class GameController(IMediator mediator) : Controller
+public class GameController(
+    IMediator mediator) : Controller
 {
     public IActionResult GameCreation()
     {
@@ -33,8 +34,10 @@ public class GameController(IMediator mediator) : Controller
     public IActionResult CreateGame(ChallengeSettingsViewModel settings)
     {
         if (!ModelState.IsValid)
+        {
             return BadRequest(ModelState);
-        
+        }
+
         if (Request.Headers.XRequestedWith == "XMLHttpRequest")
         {
             return PartialView("_GameWaiting", settings);
@@ -47,22 +50,27 @@ public class GameController(IMediator mediator) : Controller
     public async Task<IActionResult> QueueOrFindChallenge([FromBody] ChallengeSettingsViewModel settings)
     {
         if (!ModelState.IsValid)
+        {
             return BadRequest(ModelState);
-        
+        }
+
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (userId is null)
+        {
             return Unauthorized();
-        
-        await mediator.Send(new QueueOrFindChallengeCommand(
-            userId, 
-            settings.Minutes, 
-            settings.Increment, 
-            settings.ColorPreference, 
-            settings.MinRating, 
-            settings.MaxRating));
+        }
+
+        await mediator.Send(
+            new QueueOrFindChallengeCommand(
+                userId,
+                settings.Minutes,
+                settings.Increment,
+                settings.ColorPreference,
+                settings.MinRating,
+                settings.MaxRating));
         return Ok();
     }
-    
+
     public IActionResult Play(string gameId)
     {
         if (Request.Headers.XRequestedWith == "XMLHttpRequest")
@@ -78,7 +86,10 @@ public class GameController(IMediator mediator) : Controller
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (userId is null)
+        {
             return Unauthorized();
+        }
+
         var getGameInfoCommand = new GetPlayerGameInfoCommand(gameId, userId);
         return Json(await mediator.Send(getGameInfoCommand));
     }

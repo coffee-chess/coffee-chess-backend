@@ -8,7 +8,7 @@ public sealed class AcceptDrawOffer_WhenOpponentOffersDraw_EndsGame
     [DisplayName("Accepting a draw offer ends the game.")]
     public async Task Check()
     {
-        var game = new Game("game-1", "white", "black", TimeSpan.FromMinutes(5), TimeSpan.Zero);
+        var game = new Game("game-1", "white", "black", TimeSpan.FromMinutes(5), TimeSpan.Zero, DateTime.UnixEpoch);
         game.OfferADraw("white");
 
         game.AcceptDrawOffer("black");

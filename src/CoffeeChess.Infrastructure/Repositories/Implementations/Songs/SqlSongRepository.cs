@@ -5,7 +5,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CoffeeChess.Infrastructure.Repositories.Implementations.Songs;
 
-public class SqlSongRepository(ApplicationDbContext dbContext) : ISongRepository
+public class SqlSongRepository(
+    ApplicationDbContext dbContext) : ISongRepository
 {
     public async Task AddAsync(SongReadModel song, CancellationToken cancellationToken = default)
     {

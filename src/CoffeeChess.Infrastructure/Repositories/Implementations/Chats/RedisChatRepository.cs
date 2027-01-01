@@ -17,79 +17,95 @@ public class RedisChatRepository(
     IServiceProvider serviceProvider,
     IConnectionMultiplexer redis) : IChatRepository
 {
-    private readonly IDatabase _database = redis.GetDatabase();
     private const string ChatKeyPrefix = "chat";
+
     private const string ChatMetadataSuffix = "metadata";
-    
+
+    private readonly IDatabase _database = redis.GetDatabase();
+
     private static JsonSerializerOptions ChatMessageSerializationOptions => GetChatSerializationOptions();
-    
+
     public async Task<Chat?> GetByIdAsync(string id, CancellationToken cancellationToken = default)
     {
-        var metadata = (await _database.HashGetAllAsync(GetChatMetadataKey(id)))
-            .ToDictionary(entry => entry.Name.ToString(), entry => entry.Value);
+        var metadata = (await _database.HashGetAllAsync(
+            GetChatMetadataKey(id))).ToDictionary(entry => entry.Name.ToString(), entry => entry.Value);
         if (!metadata.TryGetValue("gameId", out var gameId))
+        {
             throw new KeyNotFoundException($"Metadata for {nameof(Chat)} with ID \"{id}\" not found.");
+        }
+
         var chat = new Chat(gameId!);
         foreach (var entry in await _database.ListRangeAsync(GetChatKey(id)))
         {
             var message = JsonSerializer.Deserialize<ChatMessage>(entry.ToString(), ChatMessageSerializationOptions);
-            // TODO: don't use a reflection
-            var messagesField = typeof(Chat).GetField(
-                "_messages", BindingFlags.NonPublic | BindingFlags.Instance)!;
+
+            var messagesField = typeof(Chat).GetField("_messages", BindingFlags.NonPublic | BindingFlags.Instance)!;
             var queue = (ConcurrentQueue<ChatMessage>)messagesField.GetValue(chat)!;
             queue.Enqueue(message);
         }
         return chat;
     }
 
-    public async Task AddAsync(Chat chat, CancellationToken cancellationToken = default)
+    public async Task AddAsync(Chat entity, CancellationToken cancellationToken = default)
     {
-        var metaKey = GetChatMetadataKey(chat.GameId);
+        var metaKey = GetChatMetadataKey(entity.GameId);
 
         if (await _database.KeyExistsAsync(metaKey))
+        {
             throw new KeyAlreadyExistsException(metaKey);
-        
+        }
+
         var hashEntries = new HashEntry[]
         {
-            new("gameId", chat.GameId)
+            new("gameId", entity.GameId),
         };
         await _database.HashSetAsync(metaKey, hashEntries);
     }
 
-    public async Task DeleteAsync(Chat chat, CancellationToken cancellationToken = default)
+    public async Task DeleteAsync(Chat entity, CancellationToken cancellationToken = default)
     {
         var transaction = _database.CreateTransaction();
-        _ = transaction.KeyDeleteAsync(GetChatKey(chat.GameId));
-        _ = transaction.KeyDeleteAsync(GetChatMetadataKey(chat.GameId));
+        _ = transaction.KeyDeleteAsync(GetChatKey(entity.GameId));
+        _ = transaction.KeyDeleteAsync(GetChatMetadataKey(entity.GameId));
         await transaction.ExecuteAsync();
     }
 
-    public async Task SaveChangesAsync(Chat chat, CancellationToken cancellationToken = default)
+    public async Task SaveChangesAsync(Chat entity, CancellationToken cancellationToken = default)
     {
         using var scope = serviceProvider.CreateScope();
         var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
         var transaction = _database.CreateTransaction();
-        foreach (var @event in chat.DomainEvents)
+        foreach (var @event in entity.DomainEvents)
         {
             if (@event is ChatMessageAdded messageEvent)
             {
                 var message = new ChatMessage(messageEvent.Username, messageEvent.Message);
                 _ = transaction.ListRightPushAsync(
-                    GetChatKey(chat.GameId), JsonSerializer.Serialize(message, ChatMessageSerializationOptions));
+                    GetChatKey(entity.GameId),
+                    JsonSerializer.Serialize(message, ChatMessageSerializationOptions));
             }
             await mediator.Publish(@event, cancellationToken);
         }
 
         await transaction.ExecuteAsync();
-        chat.ClearDomainEvents();
+        entity.ClearDomainEvents();
     }
 
-    private static string GetChatKey(string id) => $"{ChatKeyPrefix}:{id}";
-
-    private static string GetChatMetadataKey(string id) => $"{ChatKeyPrefix}:{id}:{ChatMetadataSuffix}";
-
-    private static JsonSerializerOptions GetChatSerializationOptions() => new()
+    private static string GetChatKey(string id)
     {
-        Converters = { new ChatMessageConverter() }
-    };
+        return $"{ChatKeyPrefix}:{id}";
+    }
+
+    private static string GetChatMetadataKey(string id)
+    {
+        return $"{ChatKeyPrefix}:{id}:{ChatMetadataSuffix}";
+    }
+
+    private static JsonSerializerOptions GetChatSerializationOptions()
+    {
+        return new()
+        {
+            Converters = { new ChatMessageConverter() },
+        };
+    }
 }

@@ -8,39 +8,47 @@ using CoffeeChess.Domain.Shared.Interfaces;
 
 namespace CoffeeChess.Domain.Matchmaking.Entities;
 
-public class Challenge(string playerId, int playerRating, ChallengeSettings challengeSettings) 
-    : AggregateRoot<IDomainEvent>
+public class Challenge(
+    string playerId,
+    int playerRating,
+    ChallengeSettings challengeSettings) : AggregateRoot<IDomainEvent>
 {
     public string PlayerId { get; } = playerId;
+
     public int PlayerRating { get; } = playerRating;
+
     public ChallengeSettings ChallengeSettings { get; } = challengeSettings;
+
     public bool IsAccepted { get; private set; }
 
     public void Accept(Challenge toAccept)
     {
         if (IsAccepted)
-            throw new InvalidMatchmakingOperationException(
-                $"Challenge owned by player with ID \"{PlayerId}\" is already accepted.");
+        {
+            throw new InvalidMatchmakingOperationException($"Challenge owned by player with ID \"{PlayerId}\" is already accepted.");
+        }
+
         if (!IsMatchingWith(toAccept))
-            throw new InvalidMatchmakingOperationException(
-                $"Tried to accept not matching challenge. Player ID: \"{PlayerId}\".");
+        {
+            throw new InvalidMatchmakingOperationException($"Tried to accept not matching challenge. Player ID: \"{PlayerId}\".");
+        }
+
         IsAccepted = true;
-        AddDomainEvent(new ChallengeAccepted(
-            PlayerId, ChallengeSettings, toAccept.PlayerId));
+        AddDomainEvent(new ChallengeAccepted(PlayerId, ChallengeSettings, toAccept.PlayerId));
     }
 
     private bool IsMatchingWith(Challenge other)
     {
-        var sameTimeControl 
+        var sameTimeControl
             = other.ChallengeSettings.TimeControl.Minutes == ChallengeSettings.TimeControl.Minutes
               && other.ChallengeSettings.TimeControl.Increment == ChallengeSettings.TimeControl.Increment;
-        var ratingMatching 
-            = other.PlayerRating >= ChallengeSettings.EloRatingPreference.Min 
-              && other.PlayerRating <= ChallengeSettings.EloRatingPreference.Max 
+        var ratingMatching
+            = other.PlayerRating >= ChallengeSettings.EloRatingPreference.Min
+              && other.PlayerRating <= ChallengeSettings.EloRatingPreference.Max
               && PlayerRating >= other.ChallengeSettings.EloRatingPreference.Min
               && PlayerRating <= other.ChallengeSettings.EloRatingPreference.Max;
-        var colorPreferenceMatching 
-            = other.ChallengeSettings.ColorPreference == ColorPreference.Any 
+        var colorPreferenceMatching
+            = other.ChallengeSettings.ColorPreference == ColorPreference.Any
               || ChallengeSettings.ColorPreference == ColorPreference.Any
               || other.ChallengeSettings.ColorPreference == ColorPreference.White
                 && ChallengeSettings.ColorPreference == ColorPreference.Black

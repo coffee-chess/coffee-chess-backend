@@ -7,7 +7,7 @@ using MediatR;
 namespace CoffeeChess.Application.Songs.Queries;
 
 public class GetSongAudioQueryHandler(
-    ISongRepository songRepository, 
+    ISongRepository songRepository,
     IMediaProviderService mediaProvider) : IRequestHandler<GetSongAudioQuery, FileStream>
 {
     public async Task<FileStream> Handle(GetSongAudioQuery request, CancellationToken cancellationToken)

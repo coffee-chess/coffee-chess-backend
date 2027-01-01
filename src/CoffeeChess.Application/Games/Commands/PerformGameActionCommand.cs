@@ -4,4 +4,6 @@ using MediatR;
 namespace CoffeeChess.Application.Games.Commands;
 
 public record PerformGameActionCommand(
-    string GameId, string PlayerId, GameActionType GameActionType) : IRequest;
+    string GameId,
+    string PlayerId,
+    GameActionType GameActionType) : IRequest;

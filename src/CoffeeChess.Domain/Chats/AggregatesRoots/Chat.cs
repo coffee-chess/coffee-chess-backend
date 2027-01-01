@@ -9,10 +9,6 @@ namespace CoffeeChess.Domain.Chats.AggregatesRoots;
 
 public class Chat : AggregateRoot<IDomainEvent>
 {
-    public string GameId { get; }
-
-    public IEnumerable<ChatMessage> Messages => _messages.AsEnumerable();
-
     private readonly ConcurrentQueue<ChatMessage> _messages;
 
     public Chat(string gameId)
@@ -20,6 +16,10 @@ public class Chat : AggregateRoot<IDomainEvent>
         GameId = gameId;
         _messages = new();
     }
+
+    public string GameId { get; }
+
+    public IEnumerable<ChatMessage> Messages => _messages.AsEnumerable();
 
     public void AddMessage(string username, string message)
     {

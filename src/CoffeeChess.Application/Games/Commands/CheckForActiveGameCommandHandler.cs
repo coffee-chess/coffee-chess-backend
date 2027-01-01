@@ -7,5 +7,7 @@ public class CheckForActiveGameCommandHandler(
     IGameRepository gameRepository) : IRequestHandler<CheckForActiveGameCommand, string?>
 {
     public async Task<string?> Handle(CheckForActiveGameCommand request, CancellationToken cancellationToken)
-        => await gameRepository.CheckPlayerForActiveGameAsync(request.PlayerId);
+    {
+        return await gameRepository.CheckPlayerForActiveGameAsync(request.PlayerId);
+    }
 }

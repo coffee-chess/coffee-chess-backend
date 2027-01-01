@@ -30,7 +30,7 @@ public class GamesHistoryController(
     }
 
     [HttpGet("/GamesHistory/GetGame/{gameId}")]
-    public async Task <IActionResult> GetGame(string gameId, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetGame(string gameId, CancellationToken cancellationToken)
     {
         try
         {
@@ -63,7 +63,10 @@ public class GamesHistoryController(
         return Json(games);
 
     }
-    
-    private string GetUserIdOrThrow() => User.FindFirstValue(ClaimTypes.NameIdentifier) 
+
+    private string GetUserIdOrThrow()
+    {
+        return User.FindFirstValue(ClaimTypes.NameIdentifier)
                                          ?? throw new AuthenticationException("User not authenticated.");
+    }
 }

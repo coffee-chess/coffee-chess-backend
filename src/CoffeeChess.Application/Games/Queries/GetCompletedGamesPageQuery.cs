@@ -3,5 +3,7 @@ using MediatR;
 
 namespace CoffeeChess.Application.Games.Queries;
 
-public record GetCompletedGamesPageQuery(string PlayerId, int PageNumber, int PageSize) 
-    : IRequest<IReadOnlyList<CompletedGameReadModel>>;
+public record GetCompletedGamesPageQuery(
+    string PlayerId,
+    int PageNumber,
+    int PageSize) : IRequest<IReadOnlyList<CompletedGameReadModel>>;

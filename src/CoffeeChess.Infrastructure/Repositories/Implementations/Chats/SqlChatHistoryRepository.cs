@@ -5,7 +5,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CoffeeChess.Infrastructure.Repositories.Implementations.Chats;
 
-public class SqlChatHistoryRepository(ApplicationDbContext dbContext) : IChatHistoryRepository
+public class SqlChatHistoryRepository(
+    ApplicationDbContext dbContext) : IChatHistoryRepository
 {
     public async Task AddAsync(ChatHistoryReadModel chatHistory, CancellationToken cancellationToken = default)
     {

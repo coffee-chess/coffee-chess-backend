@@ -3,4 +3,5 @@ using MediatR;
 
 namespace CoffeeChess.Application.Chats.Queries;
 
-public record GetChatHistoryQuery(string GameId) : IRequest<ChatHistoryReadModel>;
+public record GetChatHistoryQuery(
+    string GameId) : IRequest<ChatHistoryReadModel>;

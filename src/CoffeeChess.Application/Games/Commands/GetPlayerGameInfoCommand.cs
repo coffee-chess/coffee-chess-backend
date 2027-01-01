@@ -3,4 +3,6 @@ using MediatR;
 
 namespace CoffeeChess.Application.Games.Commands;
 
-public record GetPlayerGameInfoCommand(string GameId, string PlayerId) : IRequest<PlayerGameInfoDto?>;
+public record GetPlayerGameInfoCommand(
+    string GameId,
+    string PlayerId) : IRequest<PlayerGameInfoDto?>;

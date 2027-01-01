@@ -9,10 +9,6 @@ namespace CoffeeChess.Domain.Players.AggregatesRoots;
 
 public class Player : AggregateRoot<IDomainEvent>
 {
-    public string Id { get; init; } = null!;
-    public string Name { get; private set; } = null!;
-    public int Rating { get; private set; }
-    
     public Player(string id, string name, int rating)
     {
         Id = id;
@@ -20,18 +16,28 @@ public class Player : AggregateRoot<IDomainEvent>
         Rating = rating;
     }
 
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [Obsolete("For EF core only.", error: false)]
+    [UsedImplicitly(ImplicitUseKindFlags.InstantiatedNoFixedConstructorSignature)]
+    private Player()
+    {
+    }
+
+    public string Id { get; init; } = null!;
+
+    public string Name { get; private set; } = null!;
+
+    public int Rating { get; private set; }
+
     public void UpdateRating(int newRating)
     {
         if (newRating < 0)
+        {
             throw new InvalidRatingException($"Rating \"{newRating}\" should be greater than 0.");
+        }
 
         var oldRating = Rating;
         Rating = newRating;
         AddDomainEvent(new PlayerRatingChanged(Id, oldRating, newRating));
     }
-
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    [Obsolete("For EF core only.", error: false)]
-    [UsedImplicitly(ImplicitUseKindFlags.InstantiatedNoFixedConstructorSignature)]
-    private Player() { }
 }
