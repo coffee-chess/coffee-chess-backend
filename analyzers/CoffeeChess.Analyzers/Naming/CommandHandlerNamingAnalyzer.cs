@@ -28,7 +28,7 @@ public sealed class CommandHandlerNamingAnalyzer : RuleAnalyzer
         if (!type.Name.EndsWith("CommandHandler", StringComparison.Ordinal) &&
             type.AllInterfaces.Any(
                 i => i.Name == "IRequestHandler" && i.ContainingNamespace.ToDisplayString() == "MediatR" &&
-                i.TypeArguments.FirstOrDefault() is INamedTypeSymbol request && DomainTypes.IsCommand(request)))
+                i.TypeArguments.FirstOrDefault() is INamedTypeSymbol request && CommandTypes.IsCommand(request)))
         {
             context.ReportDiagnostic(Diagnostic.Create(Rule, type.Locations[0]));
         }
