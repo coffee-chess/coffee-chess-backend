@@ -3,7 +3,7 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <NoWarn>$(NoWarn);SA0001</NoWarn>
   </PropertyGroup>
-  <ItemGroup>
+  <ItemGroup Condition="'$(RunAnalyzers)' != 'false'">
     <ProjectReference Include="$(MSBuildThisFileDirectory)../analyzers/CoffeeChess.Analyzers/CoffeeChess.Analyzers.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)../analyzers/event-verbs.txt" />
