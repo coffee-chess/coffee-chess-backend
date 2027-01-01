@@ -13,15 +13,6 @@ internal static class DomainTypes
             i.ToDisplayString() == "CoffeeChess.Domain.Shared.Interfaces.IDomainEvent");
     }
 
-    internal static bool IsCommand(INamedTypeSymbol type)
-    {
-        return type.ContainingNamespace
-            .ToDisplayString()
-            .Split('.')
-            .Contains("Commands") &&
-        type.AllInterfaces.Any(i => i.Name == "IRequest" && i.ContainingNamespace.ToDisplayString() == "MediatR");
-    }
-
     internal static IEnumerable<ISymbol> MutableMembers(INamedTypeSymbol type)
     {
         foreach (var member in type.GetMembers())

@@ -24,7 +24,7 @@ public sealed class CommandNamingAnalyzer : RuleAnalyzer
         {
             return;
         }
-        if (DomainTypes.IsCommand(type) && !type.Name.EndsWith("Command", StringComparison.Ordinal))
+        if (CommandTypes.IsCommand(type) && !type.Name.EndsWith("Command", StringComparison.Ordinal))
         {
             context.ReportDiagnostic(Diagnostic.Create(Rule, type.Locations[0]));
         }
