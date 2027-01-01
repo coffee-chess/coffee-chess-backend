@@ -95,3 +95,6 @@ dotnet_diagnostic.CA2016.severity = error
 
 [src/**/Migrations/*.cs]
 generated_code = true
+
+[tests/**/*.cs]
+dotnet_diagnostic.CC1005.severity = none
