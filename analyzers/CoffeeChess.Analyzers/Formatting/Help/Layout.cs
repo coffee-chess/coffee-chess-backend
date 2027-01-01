@@ -87,7 +87,7 @@ internal sealed class Layout(
                 call =>
             call.Expression is MemberAccessExpressionSyntax
             {
-                Expression: InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax },
+                Expression: InvocationExpressionSyntax,
             });
     }
 

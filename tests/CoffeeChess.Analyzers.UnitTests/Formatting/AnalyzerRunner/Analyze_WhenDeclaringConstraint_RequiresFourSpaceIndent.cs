@@ -1,0 +1,23 @@
+namespace CoffeeChess.Analyzers.UnitTests.Formatting.AnalyzerRunner;
+
+using CoffeeChess.Analyzers.UnitTests.Help;
+
+public sealed class Analyze_WhenDeclaringConstraint_RequiresFourSpaceIndent
+{
+    [Test]
+    [Arguments("class C<T>\n    where T : class {}", "")]
+    [Arguments("class C<T> where T : class {}", "CC1009")]
+    [Arguments("class C<T>\n  where T : class {}", "CC1009")]
+    [DisplayName("generic constraints start on a new line with four spaces")]
+    public async Task Check(string source, string expected)
+    {
+        // Given
+        var analyzer = new ConstraintIndentationAnalyzer();
+        // When
+        var diagnostics = await AnalyzerRunner.Analyze(analyzer, source);
+        // Then
+        await Assert
+            .That(diagnostics)
+            .IsEqualTo(expected);
+    }
+}

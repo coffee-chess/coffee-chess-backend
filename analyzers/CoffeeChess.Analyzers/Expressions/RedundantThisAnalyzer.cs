@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Immutable;
+using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -27,6 +28,12 @@ public sealed class RedundantThisAnalyzer : RuleAnalyzer
             return;
         }
         var model = context.SemanticModel;
+        if (model
+            .LookupSymbols(access.SpanStart, name: access.Name.Identifier.ValueText)
+            .Any(symbol => symbol is IParameterSymbol or ILocalSymbol or IRangeVariableSymbol))
+        {
+            return;
+        }
         var target = access.Parent is InvocationExpressionSyntax call && call.Expression == access
             ? (ExpressionSyntax)call : access;
         var original = model.GetSymbolInfo(target, context.CancellationToken).Symbol;

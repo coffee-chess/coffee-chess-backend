@@ -16,7 +16,8 @@ public sealed class TestDisplayNameAnalyzer() : TestRuleAnalyzer(Error(
             .TrimEnd()
             .EndsWith(".", StringComparison.Ordinal)))
         {
-            Report(test, display.ApplicationSyntaxReference?.GetSyntax(test.Context.CancellationToken).GetLocation());
+            var syntax = display.ApplicationSyntaxReference?.GetSyntax(test.Context.CancellationToken);
+            Report(test, syntax?.GetLocation());
         }
     }
 }

@@ -15,12 +15,14 @@ public class ChatMessageConverter : JsonConverter<ChatMessage>
         using var document = JsonDocument.ParseValue(ref reader);
         var root = document.RootElement;
         var policy = options.PropertyNamingPolicy;
-        var username = GetPropertyElementOrThrow(root, GetPropertyName(policy, nameof(ChatMessage.Username))).GetString();
+        var username = GetPropertyElementOrThrow(root, GetPropertyName(policy, nameof(ChatMessage.Username)))
+            .GetString();
         if (username is null)
         {
             throw new JsonException($"Can't cast \"{nameof(ChatMessage.Username)}\" property to string.");
         }
-        var message = GetPropertyElementOrThrow(root, GetPropertyName(policy, nameof(ChatMessage.Message))).GetString();
+        var message = GetPropertyElementOrThrow(root, GetPropertyName(policy, nameof(ChatMessage.Message)))
+            .GetString();
         if (message is null)
         {
             throw new JsonException($"Can't cast \"{nameof(ChatMessage.Message)}\" property to string.");
