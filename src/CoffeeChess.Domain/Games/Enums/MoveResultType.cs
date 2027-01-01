@@ -4,5 +4,5 @@ public enum MoveResultType
 {
     None,
     Stalemate,
-    Checkmate
+    Checkmate,
 }

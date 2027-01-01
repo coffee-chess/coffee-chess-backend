@@ -4,7 +4,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CoffeeChess.Web.Controllers;
 
-public class SongsController(IMediator mediator) : Controller
+public class SongsController(
+    IMediator mediator) : Controller
 {
     [HttpGet("/Songs/Audio/{songId}")]
     public async Task<IActionResult> GetSongAudio(string songId)
@@ -12,7 +13,7 @@ public class SongsController(IMediator mediator) : Controller
         var audio = await mediator.Send(new GetSongAudioQuery(songId));
         return new FileStreamResult(audio, "audio/mp3");
     }
-    
+
     [HttpGet("/Songs/Cover/{songId}")]
     public async Task<IActionResult> GetSongCover(string songId)
     {

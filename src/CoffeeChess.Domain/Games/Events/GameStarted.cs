@@ -2,4 +2,5 @@
 
 namespace CoffeeChess.Domain.Games.Events;
 
-public record GameStarted(string GameId) : IDomainEvent;
+public record GameStarted(
+    string GameId) : IDomainEvent;

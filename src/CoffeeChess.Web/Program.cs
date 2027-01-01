@@ -32,31 +32,34 @@ using StackExchange.Redis;
 var builder = WebApplication.CreateBuilder(args);
 
 var redisConnectionString = builder.Configuration.GetConnectionString("RedisConnection");
-builder.Services.AddSingleton<IConnectionMultiplexer>(ConnectionMultiplexer.Connect(redisConnectionString!));
+builder.Services.AddSingleton<IConnectionMultiplexer>(await ConnectionMultiplexer.ConnectAsync(redisConnectionString!));
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(connectionString));
-builder.Services.AddIdentity<UserModel, IdentityRole>(options =>
-    {
-        options.SignIn.RequireConfirmedAccount = false;
-        options.Password.RequireDigit = true;
-        options.Password.RequiredLength = 6;
-        options.Password.RequireNonAlphanumeric = false;
-        options.Password.RequireUppercase = false;
-        options.Password.RequireLowercase = false;
-    })
+builder.Services
+    .AddIdentity<UserModel, IdentityRole>(
+        options =>
+        {
+            options.SignIn.RequireConfirmedAccount = false;
+            options.Password.RequireDigit = true;
+            options.Password.RequiredLength = 6;
+            options.Password.RequireNonAlphanumeric = false;
+            options.Password.RequireUppercase = false;
+            options.Password.RequireLowercase = false;
+        })
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
 
-builder.Services.AddControllersWithViews()
-    .AddJsonOptions(opts =>
-    {
-        opts.JsonSerializerOptions.Converters.Add(new SanConverter());
-        opts.JsonSerializerOptions.Converters.Add(new ChatMessageConverter());
-    });
+builder.Services
+    .AddControllersWithViews()
+    .AddJsonOptions(
+        opts =>
+        {
+            opts.JsonSerializerOptions.Converters.Add(new SanConverter());
+            opts.JsonSerializerOptions.Converters.Add(new ChatMessageConverter());
+        });
 builder.Services.AddSignalR(cfg => cfg.EnableDetailedErrors = true);
-builder.Services.AddMediatR(cfg => cfg
-    .RegisterServicesFromAssembly(typeof(DrawOfferDeclinedEventHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(DrawOfferDeclinedEventHandler).Assembly));
 
 builder.Services.AddScoped<IMatchmakingService, RedisMatchmakingService>();
 builder.Services.AddScoped<IChessMovesValidatorService, ChessLibMovesValidatorService>();
@@ -104,19 +107,16 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 
-app.MapControllerRoute(
-        name: "default",
-        pattern: "{controller=Home}/{action=Index}/{id?}")
+app
+    .MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-app.MapControllerRoute(
-        name: "game",
-        pattern: "{controller=Game}/{action=Play}/{id?}")
+app
+    .MapControllerRoute(name: "game", pattern: "{controller=Game}/{action=Play}/{id?}")
     .WithStaticAssets();
-app.MapControllerRoute(
-        name: "game",
-        pattern: "{controller=GamesHistory}/{action=Review}/{gameId}")
+app
+    .MapControllerRoute(name: "game", pattern: "{controller=GamesHistory}/{action=Review}/{gameId}")
     .WithStaticAssets();
 
 app.MapHub<GameHub>("/gameHub");
 
-app.Run();
+await app.RunAsync();

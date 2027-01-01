@@ -4,5 +4,5 @@ public enum GameResult
 {
     WhiteWon,
     Draw,
-    BlackWon
+    BlackWon,
 }

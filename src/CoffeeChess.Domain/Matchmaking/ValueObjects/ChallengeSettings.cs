@@ -8,6 +8,8 @@ public readonly struct ChallengeSettings(
     EloRatingPreference? eloRatingPreference = null)
 {
     public TimeControl TimeControl { get; } = timeControl;
+
     public ColorPreference ColorPreference { get; } = colorPreference;
+
     public EloRatingPreference EloRatingPreference { get; } = eloRatingPreference ?? EloRatingPreference.Any;
 }

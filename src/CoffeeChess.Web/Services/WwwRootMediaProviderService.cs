@@ -2,13 +2,20 @@
 
 namespace CoffeeChess.Web.Services;
 
-public class WwwRootMediaProviderService(IWebHostEnvironment webHostEnvironment) : IMediaProviderService
+public class WwwRootMediaProviderService(
+    IWebHostEnvironment webHostEnvironment) : IMediaProviderService
 {
     private readonly string _webRootPath = webHostEnvironment.WebRootPath;
 
-    public FileStream OpenSongAudioRead(string relativePath) => OpenRead(relativePath);
+    public FileStream OpenSongAudioRead(string relativePath)
+    {
+        return OpenRead(relativePath);
+    }
 
-    public FileStream OpenSongCoverRead(string relativePath) => OpenRead(relativePath);
+    public FileStream OpenSongCoverRead(string relativePath)
+    {
+        return OpenRead(relativePath);
+    }
 
     private FileStream OpenRead(string relativePath)
     {
@@ -16,14 +23,14 @@ public class WwwRootMediaProviderService(IWebHostEnvironment webHostEnvironment)
         var fullPath = Path.Combine(_webRootPath, cleanRelative);
         var normalizedPath = Path.GetFullPath(fullPath);
         var normalizedWebRootPath = Path.GetFullPath(_webRootPath);
-
         if (!normalizedPath.StartsWith(normalizedWebRootPath, StringComparison.OrdinalIgnoreCase))
+        {
             throw new UnauthorizedAccessException("Access to the path is denied.");
-
+        }
         if (!File.Exists(normalizedPath))
-            throw new FileNotFoundException(
-                $"The requested file {relativePath} was not found.", normalizedPath);
-        
+        {
+            throw new FileNotFoundException($"The requested file {relativePath} was not found.", normalizedPath);
+        }
         return File.OpenRead(normalizedPath);
     }
 }

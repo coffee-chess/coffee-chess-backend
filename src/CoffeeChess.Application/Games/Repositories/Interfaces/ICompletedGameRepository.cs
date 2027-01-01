@@ -4,14 +4,15 @@ namespace CoffeeChess.Application.Games.Repositories.Interfaces;
 
 public interface ICompletedGameRepository
 {
-    public Task AddAsync(CompletedGameReadModel game, CancellationToken cancellationToken = default);
-    
-    public Task<CompletedGameReadModel?> GetByIdAsync(string gameId, 
-        CancellationToken cancellationToken = default);
+    public Task Add(CompletedGameReadModel game, CancellationToken cancellationToken = default);
 
-    public Task<int> GetCompletedGamesCountForPlayerAsync(string playerId, 
+    public Task<CompletedGameReadModel?> GetById(string gameId, CancellationToken cancellationToken = default);
+
+    public Task<int> GetCompletedGamesCountForPlayer(string playerId, CancellationToken cancellationToken = default);
+
+    public Task<IReadOnlyList<CompletedGameReadModel>> GetCompletedGamesForPlayer(
+        string playerId,
+        int pageNumber,
+        int pageSize,
         CancellationToken cancellationToken = default);
-    
-    public Task<IReadOnlyList<CompletedGameReadModel>> GetCompletedGamesForPlayerAsync(string playerId,
-        int pageNumber, int pageSize, CancellationToken cancellationToken = default);
 }

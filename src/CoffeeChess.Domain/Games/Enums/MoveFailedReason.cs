@@ -4,5 +4,5 @@ public enum MoveFailedReason
 {
     TimeRanOut,
     NotYourTurn,
-    InvalidMove
+    InvalidMove,
 }

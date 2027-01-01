@@ -12,8 +12,11 @@ public class GetSongCoverQueryHandler(
 {
     public async Task<FileStream> Handle(GetSongCoverQuery request, CancellationToken cancellationToken)
     {
-        var song = await songRepository.GetByIdAsync(request.SongId, cancellationToken)
-                   ?? throw new NotFoundException(nameof(SongReadModel), request.SongId);
+        var song = await songRepository.GetById(request.SongId, cancellationToken);
+        if (song is null)
+        {
+            throw new NotFoundException(nameof(SongReadModel), request.SongId);
+        }
         var stream = mediaProvider.OpenSongCoverRead(song.CoverUrl);
         return stream;
     }

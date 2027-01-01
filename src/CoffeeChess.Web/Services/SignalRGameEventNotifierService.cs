@@ -18,48 +18,78 @@ public class SignalRGameEventNotifierService(
     IPlayerRepository playerRepository,
     IHubContext<GameHub, IGameClient> hubContext) : IGameEventNotifierService
 {
-    public async Task NotifyMoveMade(string whiteId, string blackId, string pgn, 
-        double whiteTimeLeft, double blackTimeLeft, CancellationToken cancellationToken = default)
+    public async Task NotifyMoveMade(
+        string whiteId,
+        string blackId,
+        string pgn,
+        double whiteTimeLeft,
+        double blackTimeLeft,
+        CancellationToken cancellationToken = default)
     {
-        await hubContext.Clients.Users(whiteId, blackId).MoveMade(
-            pgn, whiteTimeLeft, blackTimeLeft, cancellationToken);
+        await hubContext.Clients
+            .Users(whiteId, blackId)
+            .MoveMade(pgn, whiteTimeLeft, blackTimeLeft, cancellationToken);
     }
 
     public async Task NotifyMoveFailed(string moverId, string reason, CancellationToken cancellationToken = default)
     {
-        await hubContext.Clients.User(moverId).MoveFailed(reason, cancellationToken);
+        await hubContext.Clients
+            .User(moverId)
+            .MoveFailed(reason, cancellationToken);
     }
 
-    public async Task NotifyGameEnded(Player white, Player black, GameResult gameResult,
-        string whiteReason, string blackReason, CancellationToken cancellationToken = default)
-    {
-        await hubContext.Clients.User(white.Id).GameEnded(gameResult, whiteReason, cancellationToken);
-        await hubContext.Clients.User(black.Id).GameEnded(gameResult, blackReason, cancellationToken);
-    }
-
-    public async Task NotifyDrawOfferSent(string message, string senderId, string receiverId, 
+    public async Task NotifyGameEnded(
+        Player whitePlayer,
+        Player blackPlayer,
+        GameResult gameResult,
+        string whiteReason,
+        string blackReason,
         CancellationToken cancellationToken = default)
+    {
+        await hubContext.Clients
+            .User(whitePlayer.Id)
+            .GameEnded(gameResult, whiteReason, cancellationToken);
+        await hubContext.Clients
+            .User(blackPlayer.Id)
+            .GameEnded(gameResult, blackReason, cancellationToken);
+    }
+
+    public async Task NotifyDrawOfferSent(string message, string senderId, string receiverId, CancellationToken cancellationToken = default)
     {
         var offerPayload = new GameActionPayloadModel
         {
             GameActionType = GameActionType.ReceiveDrawOffer,
-            Message = $"{message} offers a draw."
+            Message = $"{message} offers a draw.",
         };
-        await hubContext.Clients.User(receiverId).GameActionPerformed(offerPayload, cancellationToken);
+        await hubContext.Clients
+            .User(receiverId)
+            .GameActionPerformed(offerPayload, cancellationToken);
         var sendingPayload = new GameActionPayloadModel { GameActionType = GameActionType.SendDrawOffer };
-        await hubContext.Clients.User(senderId).GameActionPerformed(sendingPayload, cancellationToken);
+        await hubContext.Clients
+            .User(senderId)
+            .GameActionPerformed(sendingPayload, cancellationToken);
     }
 
-    public async Task NotifyDrawOfferDeclined(string rejectingId, string senderId, 
-        CancellationToken cancellationToken = default)
+    public async Task NotifyDrawOfferDeclined(string rejectingId, string senderId, CancellationToken cancellationToken = default)
     {
         var senderPayload = new GameActionPayloadModel { GameActionType = GameActionType.GetDrawOfferDeclination };
-        await hubContext.Clients.User(senderId).GameActionPerformed(senderPayload, cancellationToken);
+        await hubContext.Clients
+            .User(senderId)
+            .GameActionPerformed(senderPayload, cancellationToken);
         var rejectingPayload = new GameActionPayloadModel { GameActionType = GameActionType.DeclineDrawOffer };
-        await hubContext.Clients.User(rejectingId).GameActionPerformed(rejectingPayload, cancellationToken);
+        await hubContext.Clients
+            .User(rejectingId)
+            .GameActionPerformed(rejectingPayload, cancellationToken);
     }
 
-    public async Task NotifyGameStarted(string whitePlayerId, string blackPlayerId, string gameId,
+    public async Task NotifyGameStarted(
+        string whitePlayerId,
+        string blackPlayerId,
+        string gameId,
         CancellationToken cancellationToken = default)
-        => await hubContext.Clients.Users(whitePlayerId, blackPlayerId).GameStarted(gameId);
+    {
+        await hubContext.Clients
+            .Users(whitePlayerId, blackPlayerId)
+            .GameStarted(gameId);
+    }
 }

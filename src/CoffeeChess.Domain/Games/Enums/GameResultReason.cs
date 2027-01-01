@@ -8,5 +8,5 @@ public enum GameResultReason
     Agreement,
     Stalemate,
     Threefold,
-    FiftyMovesRule
+    FiftyMovesRule,
 }

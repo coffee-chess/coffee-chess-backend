@@ -2,20 +2,23 @@
 
 namespace CoffeeChess.Web.BackgroundWorkers;
 
-public class GameTimeoutCheckerService(IServiceProvider serviceProvider) : BackgroundService
+public class GameTimeoutCheckerService(
+    IServiceProvider serviceProvider) : BackgroundService
 {
-    protected override async Task ExecuteAsync(CancellationToken cancellationToken)
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        while (!cancellationToken.IsCancellationRequested)
+        while (!stoppingToken.IsCancellationRequested)
         {
             await using var scope = serviceProvider.CreateAsyncScope();
             var gameRepository = scope.ServiceProvider.GetRequiredService<IGameRepository>();
-            await foreach (var game in gameRepository.GetFinishedByTimeoutGamesAsync().WithCancellation(cancellationToken))
+            await foreach (var game in gameRepository
+                .GetFinishedByTimeoutGames()
+                .WithCancellation(stoppingToken))
             {
                 game.CheckTimeout();
-                await gameRepository.SaveChangesAsync(game, cancellationToken);
+                await gameRepository.SaveChanges(game, stoppingToken);
             }
-            await Task.Delay(1000, cancellationToken);
+            await Task.Delay(1000, stoppingToken);
         }
     }
 }

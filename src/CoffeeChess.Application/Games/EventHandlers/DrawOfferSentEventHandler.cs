@@ -13,10 +13,16 @@ public class DrawOfferSentEventHandler(
 {
     public async Task Handle(DrawOfferSent notification, CancellationToken cancellationToken)
     {
-        var sender = await playerRepository.GetByIdAsync(notification.SenderId, cancellationToken)
-                     ?? throw new NotFoundException(nameof(Player), notification.SenderId);
-        var receiver = await playerRepository.GetByIdAsync(notification.ReceiverId, cancellationToken) 
-                       ?? throw new NotFoundException(nameof(Player), notification.ReceiverId);
+        var sender = await playerRepository.GetById(notification.SenderId, cancellationToken);
+        if (sender is null)
+        {
+            throw new NotFoundException(nameof(Player), notification.SenderId);
+        }
+        var receiver = await playerRepository.GetById(notification.ReceiverId, cancellationToken);
+        if (receiver is null)
+        {
+            throw new NotFoundException(nameof(Player), notification.ReceiverId);
+        }
         var message = $"{sender.Name} offers a draw";
         await notifier.NotifyDrawOfferSent(message, sender.Id, receiver.Id, cancellationToken);
     }

@@ -5,7 +5,8 @@ using MediatR;
 namespace CoffeeChess.Application.Matchmaking.Commands;
 
 public class QueueOrFindChallengeCommandHandler
-    (IMatchmakingService matchmaking) : IRequestHandler<QueueOrFindChallengeCommand>
+    (
+        IMatchmakingService matchmaking) : IRequestHandler<QueueOrFindChallengeCommand>
 {
     public async Task Handle(QueueOrFindChallengeCommand request, CancellationToken cancellationToken)
     {

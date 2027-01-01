@@ -13,9 +13,11 @@ public class GameStartedEventHandler(
 {
     public async Task Handle(GameStarted notification, CancellationToken cancellationToken)
     {
-        var game = await gameRepository.GetByIdAsync(notification.GameId, cancellationToken);
+        var game = await gameRepository.GetById(notification.GameId, cancellationToken);
         if (game == null)
+        {
             throw new NotFoundException(nameof(Game), notification.GameId);
+        }
         await notifier.NotifyGameStarted(game.WhitePlayerId, game.BlackPlayerId, game.GameId, cancellationToken);
     }
 }

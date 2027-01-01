@@ -13,7 +13,6 @@ public class HomeController : Controller
         {
             return PartialView("_Index");
         }
-
         return View("Index");
     }
 

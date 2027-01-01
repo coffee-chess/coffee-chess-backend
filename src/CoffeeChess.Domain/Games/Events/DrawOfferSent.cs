@@ -2,4 +2,6 @@
 
 namespace CoffeeChess.Domain.Games.Events;
 
-public record DrawOfferSent(string SenderId, string ReceiverId) : IDomainEvent;
+public record DrawOfferSent(
+    string SenderId,
+    string ReceiverId) : IDomainEvent;

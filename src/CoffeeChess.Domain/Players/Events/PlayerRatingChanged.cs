@@ -2,4 +2,7 @@
 
 namespace CoffeeChess.Domain.Players.Events;
 
-public record PlayerRatingChanged(string PlayerId, int OldRating, int NewRating) : IDomainEvent;
+public record PlayerRatingChanged(
+    string PlayerId,
+    int OldRating,
+    int NewRating) : IDomainEvent;

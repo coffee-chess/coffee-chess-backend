@@ -2,4 +2,7 @@
 
 namespace CoffeeChess.Application.Chats.Commands;
 
-public record SendChatMessageCommand(string GameId, string Username, string Message) : IRequest;
+public record SendChatMessageCommand(
+    string GameId,
+    string Username,
+    string Message) : IRequest;

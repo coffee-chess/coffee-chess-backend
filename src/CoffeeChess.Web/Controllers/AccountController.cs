@@ -10,8 +10,7 @@ namespace CoffeeChess.Web.Controllers
     public class AccountController(
         UserManager<UserModel> userManager,
         SignInManager<UserModel> signInManager,
-        ILogger<AccountController> logger)
-        : Controller
+        ILogger<AccountController> logger) : Controller
     {
         [HttpGet]
         public IActionResult Register()
@@ -20,45 +19,7 @@ namespace CoffeeChess.Web.Controllers
             {
                 return PartialView("_RegisterPanel");
             }
-
             return View("RegisterPanel");
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Register(RegisterViewModel model, string? returnUrl = null)
-        {
-            ViewData["ReturnUrl"] = returnUrl;
-            if (ModelState.IsValid)
-            {
-                var user = new UserModel { UserName = model.UserName, Email = model.Email };
-                var result = await userManager.CreateAsync(user, model.Password);
-                if (result.Succeeded)
-                {
-                    logger.LogInformation("User created a new account with password");
-
-                    await signInManager.SignInAsync(user, isPersistent: false);
-                    logger.LogInformation("User signed in after registration.");
-                    
-                    if (Request.Headers.XRequestedWith == "XMLHttpRequest")
-                    {
-                        return Json(new
-                        {
-                            success = true, 
-                            redirectUrl = returnUrl ?? Url.Action("Index", "Home"),
-                            username = user.UserName
-                        });
-                    }
-                    return RedirectToLocal(returnUrl);
-                }
-                AddErrors(result);
-            }
-
-            if (Request.Headers.XRequestedWith == "XMLHttpRequest")
-            {
-                return PartialView("_RegisterPanel", model); 
-            }
-            return View("RegisterPanel", model);
         }
 
         [HttpGet]
@@ -74,33 +35,71 @@ namespace CoffeeChess.Web.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Register(RegisterViewModel model, string? returnUrl = null)
+        {
+            ViewData["ReturnUrl"] = returnUrl;
+            if (ModelState.IsValid)
+            {
+                var user = new UserModel { UserName = model.UserName, Email = model.Email };
+                var result = await userManager.CreateAsync(user, model.Password);
+                if (result.Succeeded)
+                {
+                    logger.LogInformation("User created a new account with password");
+                    await signInManager.SignInAsync(user, isPersistent: false);
+                    logger.LogInformation("User signed in after registration.");
+                    if (Request.Headers.XRequestedWith == "XMLHttpRequest")
+                    {
+                        return Json(
+                            new
+                            {
+                                success = true,
+                                redirectUrl = returnUrl ?? Url.Action("Index", "Home"),
+                                username = user.UserName,
+                            });
+                    }
+                    return RedirectToLocal(returnUrl);
+                }
+                AddErrors(result);
+            }
+            if (Request.Headers.XRequestedWith == "XMLHttpRequest")
+            {
+                return PartialView("_RegisterPanel", model);
+            }
+            return View("RegisterPanel", model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginViewModel model, string? returnUrl = null)
         {
             ViewData["ReturnUrl"] = returnUrl;
             if (ModelState.IsValid)
             {
-                var result = await signInManager.PasswordSignInAsync(model.UserName, model.Password, model.RememberMe, lockoutOnFailure: false);
+                var result = await signInManager.PasswordSignInAsync(
+                    model.UserName,
+                    model.Password,
+                    model.RememberMe,
+                    lockoutOnFailure: false);
                 if (result.Succeeded)
                 {
                     logger.LogInformation("User logged in.");
                     if (Request.Headers.XRequestedWith == "XMLHttpRequest")
                     {
-                        return Json(new
-                        {
-                            success = true, 
-                            redirectUrl = returnUrl ?? Url.Action("Index", "Home"),
-                            username = model.UserName
-                        });
+                        return Json(
+                            new
+                            {
+                                success = true,
+                                redirectUrl = returnUrl ?? Url.Action("Index", "Home"),
+                                username = model.UserName,
+                            });
                     }
                     return RedirectToLocal(returnUrl);
                 }
-
                 ModelState.AddModelError(string.Empty, "Invalid login attempt.");
             }
-
             if (Request.Headers.XRequestedWith == "XMLHttpRequest")
             {
-                 return PartialView("_LoginPanel", model);
+                return PartialView("_LoginPanel", model);
             }
             return View("LoginPanel", model);
         }

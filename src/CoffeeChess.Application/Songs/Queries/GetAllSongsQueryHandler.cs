@@ -9,6 +9,6 @@ public class GetAllSongsQueryHandler(
 {
     public Task<IAsyncEnumerable<SongReadModel>> Handle(GetAllSongsQuery request, CancellationToken cancellationToken)
     {
-        return Task.FromResult(songRepository.GetAllAsync(cancellationToken));
+        return Task.FromResult(songRepository.GetAll(cancellationToken));
     }
 }
