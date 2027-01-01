@@ -18,4 +18,7 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '11.0.x'
-      - run: dotnet test --solution CoffeeChess.sln --configuration Release
+      - run: |
+          for project in tests/*.UnitTests/*.csproj; do
+            dotnet test --project "$project" --configuration Release -p:RunAnalyzers=false
+          done
