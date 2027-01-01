@@ -6,7 +6,7 @@ namespace CoffeeChess.Analyzers;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class TestAssertionAnalyzer() : TestRuleAnalyzer(Error(
     "CC2009",
-    "Use only one awaited Assert.That chain in Then without And or Or"))
+    "Use one awaited Assert.That in Then, inline expected objects and avoid And or Or"))
 {
     private protected override void Check(UnitTest test)
     {

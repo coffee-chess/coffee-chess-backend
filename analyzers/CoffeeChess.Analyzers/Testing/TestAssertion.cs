@@ -40,8 +40,27 @@ internal sealed class TestAssertion(
         {
             return null;
         }
+        if (chain.Any(member => UsesExpectedLocal(test, member)))
+        {
+            return null;
+        }
         var throws = chain.Any(m => m.Name.Identifier.ValueText is "Throws" or "ThrowsExactly" or "ThrowsException");
         return new TestAssertion(calls[0].ArgumentList.Arguments[0].Expression, throws);
+    }
+
+    private static bool UsesExpectedLocal(UnitTest test, MemberAccessExpressionSyntax member)
+    {
+        if (member.Name.Identifier.ValueText is not ("IsEqualTo" or "IsNotEqualTo") ||
+            member.Parent is not InvocationExpressionSyntax comparison ||
+            comparison.ArgumentList.Arguments.FirstOrDefault()?.Expression is not IdentifierNameSyntax expected)
+        {
+            return false;
+        }
+        var symbol = test.Context.SemanticModel.GetSymbolInfo(expected, test.Context.CancellationToken).Symbol;
+        return symbol is ILocalSymbol { IsConst: false } local &&
+            local.DeclaringSyntaxReferences.Any(
+                r => r.GetSyntax(test.Context.CancellationToken) is
+                    VariableDeclaratorSyntax { Initializer.Value: BaseObjectCreationExpressionSyntax });
     }
 
     private static bool IsAssert(UnitTest test, InvocationExpressionSyntax call)
