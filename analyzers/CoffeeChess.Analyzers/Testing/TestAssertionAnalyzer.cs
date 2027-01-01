@@ -10,7 +10,7 @@ public sealed class TestAssertionAnalyzer() : TestRuleAnalyzer(Error(
 {
     private protected override void Check(UnitTest test)
     {
-        if (test.Sections is { } sections && TestAssertion.Parse(test, sections) == null)
+        if (test.Sections is { } sections && TestAssertion.Parse(test, sections) is not { HasExpectedLocal: false })
         {
             Report(test, test.Method.Identifier.GetLocation());
         }
