@@ -34,7 +34,7 @@ jobs:
             const rules = [
               ['feature', '597a57', branch.startsWith('feat/') || has('✨')],
               ['bug', 'b35b5b', branch.startsWith('fix/') || has('🐛')],
-              ['ci', '676a90', branch.startsWith('ci/') || has('👷')],
+              ['ci', '595e9e', branch.startsWith('ci/') || has('👷')],
               ['domain', 'ffcba8', touches('src/CoffeeChess.Domain/')],
               ['application', 'ffcba8', touches('src/CoffeeChess.Application/')],
               ['infrastructure', 'ffcba8', touches('src/CoffeeChess.Infrastructure/')],
