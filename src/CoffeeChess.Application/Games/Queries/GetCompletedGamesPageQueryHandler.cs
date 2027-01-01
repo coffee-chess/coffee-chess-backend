@@ -4,10 +4,11 @@ using MediatR;
 
 namespace CoffeeChess.Application.Games.Queries;
 
-public class GetCompletedGamesPageQueryHandler(ICompletedGameRepository gameRepository)
-    : IRequestHandler<GetCompletedGamesPageQuery, IReadOnlyList<CompletedGameReadModel>>
+public class GetCompletedGamesPageQueryHandler(
+    ICompletedGameRepository gameRepository) : IRequestHandler<GetCompletedGamesPageQuery, IReadOnlyList<CompletedGameReadModel>>
 {
     public async Task<IReadOnlyList<CompletedGameReadModel>> Handle(GetCompletedGamesPageQuery request, CancellationToken cancellationToken)
-        => await gameRepository.GetCompletedGamesForPlayerAsync(
-            request.PlayerId, request.PageNumber, request.PageSize, cancellationToken);
+    {
+        return await gameRepository.GetCompletedGamesForPlayer(request.PlayerId, request.PageNumber, request.PageSize, cancellationToken);
+    }
 }

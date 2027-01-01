@@ -1,8 +1,8 @@
 ﻿namespace CoffeeChess.Domain.Matchmaking.Enums;
 
-public enum  ColorPreference
+public enum ColorPreference
 {
     White,
     Black,
-    Any
+    Any,
 }

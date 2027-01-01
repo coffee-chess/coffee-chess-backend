@@ -2,4 +2,5 @@
 
 namespace CoffeeChess.Application.Games.Commands;
 
-public record CheckForActiveGameCommand(string PlayerId) : IRequest<string?>;
+public record CheckForActiveGameCommand(
+    string PlayerId) : IRequest<string?>;

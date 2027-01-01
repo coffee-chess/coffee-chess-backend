@@ -20,145 +20,162 @@ public class RedisGameRepository(
     IServiceProvider serviceProvider,
     IConnectionMultiplexer redis) : IGameRepository
 {
-    private readonly IDatabase _database = redis.GetDatabase();
     private const string GameKeyPrefix = "game";
+
     private const string ActiveGameForPlayerKeySuffix = "activegame";
+
     private const string GameTimoutAtKey = "game:finishes:by:timout:at";
+
     private static readonly JsonSerializerOptions GameSerializationOptions = GetGameSerializationOptions();
 
-    public async Task<Game?> GetByIdAsync(string id, CancellationToken cancellationToken = default)
+    private readonly IDatabase _database = redis.GetDatabase();
+
+    public async Task<Game?> GetById(string id, CancellationToken cancellationToken = default)
     {
         var redisValue = await _database.StringGetAsync($"{GameKeyPrefix}:{id}");
         if (redisValue.IsNullOrEmpty)
+        {
             return null;
-
+        }
         return JsonSerializer.Deserialize<Game>(redisValue.ToString(), GameSerializationOptions);
     }
 
-    public async Task AddAsync(Game game, CancellationToken cancellationToken = default)
+    public async Task Add(Game entity, CancellationToken cancellationToken = default)
     {
-        var serializedGame = JsonSerializer.Serialize(game, GameSerializationOptions);
+        var serializedGame = JsonSerializer.Serialize(entity, GameSerializationOptions);
         var transaction = _database.CreateTransaction();
-        _ = transaction.StringSetAsync(GetGameKey(game.GameId), serializedGame, when: When.NotExists);
-        _ = transaction.StringSetAsync(
-            GetPlayerActiveGameKey(game.WhitePlayerId), game.GameId, when: When.NotExists);
-        _ = transaction.StringSetAsync(
-            GetPlayerActiveGameKey(game.BlackPlayerId), game.GameId, when: When.NotExists);
-        _ = transaction.SortedSetAddAsync(
-            GameTimoutAtKey, game.GameId, GetGameTimeoutUnixMilliseconds(game));
+        _ = transaction.StringSetAsync(GetGameKey(entity.GameId), serializedGame, when: When.NotExists);
+        _ = transaction.StringSetAsync(GetPlayerActiveGameKey(entity.WhitePlayerId), entity.GameId, when: When.NotExists);
+        _ = transaction.StringSetAsync(GetPlayerActiveGameKey(entity.BlackPlayerId), entity.GameId, when: When.NotExists);
+        _ = transaction.SortedSetAddAsync(GameTimoutAtKey, entity.GameId, GetGameTimeoutUnixMilliseconds(entity));
         await transaction.ExecuteAsync();
     }
 
-    public async Task DeleteAsync(Game game, CancellationToken cancellationToken = default)
+    public async Task Delete(Game entity, CancellationToken cancellationToken = default)
     {
         var transaction = _database.CreateTransaction();
-        _ = transaction.KeyDeleteAsync(GetGameKey(game.GameId));
-        _ = transaction.KeyDeleteAsync(GetPlayerActiveGameKey(game.WhitePlayerId));
-        _ = transaction.KeyDeleteAsync(GetPlayerActiveGameKey(game.BlackPlayerId));
-        _ = transaction.SortedSetRemoveAsync(GameTimoutAtKey, game.GameId);
+        _ = transaction.KeyDeleteAsync(GetGameKey(entity.GameId));
+        _ = transaction.KeyDeleteAsync(GetPlayerActiveGameKey(entity.WhitePlayerId));
+        _ = transaction.KeyDeleteAsync(GetPlayerActiveGameKey(entity.BlackPlayerId));
+        _ = transaction.SortedSetRemoveAsync(GameTimoutAtKey, entity.GameId);
         await transaction.ExecuteAsync();
     }
 
-    public async Task SaveChangesAsync(Game game, CancellationToken cancellationToken = default)
+    public async Task SaveChanges(Game entity, CancellationToken cancellationToken = default)
     {
-        var serializedGame = JsonSerializer.Serialize(game, GameSerializationOptions);
+        var serializedGame = JsonSerializer.Serialize(entity, GameSerializationOptions);
         var transaction = _database.CreateTransaction();
-        _ = transaction.StringSetAsync($"{GameKeyPrefix}:{game.GameId}", serializedGame);
-        _ = transaction.SortedSetAddAsync(
-            GameTimoutAtKey, game.GameId, GetGameTimeoutUnixMilliseconds(game));
+        _ = transaction.StringSetAsync($"{GameKeyPrefix}:{entity.GameId}", serializedGame);
+        _ = transaction.SortedSetAddAsync(GameTimoutAtKey, entity.GameId, GetGameTimeoutUnixMilliseconds(entity));
         await transaction.ExecuteAsync();
-        
         using var scope = serviceProvider.CreateScope();
         var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
-        foreach (var @event in game.DomainEvents)
+        foreach (var @event in entity.DomainEvents)
+        {
             await mediator.Publish(@event, cancellationToken);
-        game.ClearDomainEvents();
+        }
+        entity.ClearDomainEvents();
     }
 
-    public async Task<string?> CheckPlayerForActiveGameAsync(string playerId)
+    public async Task<string?> CheckPlayerForActiveGame(string playerId)
     {
         var value = await _database.StringGetAsync(GetPlayerActiveGameKey(playerId));
         if (value.IsNull)
+        {
             return null;
+        }
         return value;
     }
 
-    public async IAsyncEnumerable<Game> GetFinishedByTimeoutGamesAsync()
+    public async IAsyncEnumerable<Game> GetFinishedByTimeoutGames()
     {
         var nowTimestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        var redisResult = await _database.SortedSetRangeByScoreAsync(
-            GameTimoutAtKey, 0, nowTimestamp);
+        var redisResult = await _database.SortedSetRangeByScoreAsync(GameTimoutAtKey, 0, nowTimestamp);
         foreach (var gameId in redisResult.Select(x => x.ToString()))
         {
-            var game = await GetByIdAsync(gameId);
+            var game = await GetById(gameId);
             yield return game!;
         }
     }
 
     private static string GetGameKey(string gameId)
-        => $"{GameKeyPrefix}:{gameId}";
+    {
+        return $"{GameKeyPrefix}:{gameId}";
+    }
 
     private static string GetPlayerActiveGameKey(string playerId)
-        => $"{playerId}:{ActiveGameForPlayerKeySuffix}";
+    {
+        return $"{playerId}:{ActiveGameForPlayerKeySuffix}";
+    }
 
     private static JsonSerializerOptions GetGameSerializationOptions()
     {
         var jsonTypeResolver = new DefaultJsonTypeInfoResolver();
         const string domainEventsFieldName = "_domainEvents";
-        jsonTypeResolver.Modifiers.Add(jsonTypeInfo =>
-        {
-            if (jsonTypeInfo.Type != typeof(Game)) return;
-            foreach (var field in typeof(Game).GetFields(BindingFlags.NonPublic | BindingFlags.Instance)
-                         .Where(f => !f.Name.StartsWith('<')))
+        jsonTypeResolver.Modifiers.Add(
+            jsonTypeInfo =>
             {
-                var fieldInfo = jsonTypeInfo.CreateJsonPropertyInfo(field.FieldType, field.Name);
-                fieldInfo.Get = field.GetValue;
-                fieldInfo.Set = field.SetValue;
-                jsonTypeInfo.Properties.Add(fieldInfo);
-            }
-
-            foreach (var prop in typeof(Game).GetProperties(
-                         BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance))
-            {
-                var propInfo = jsonTypeInfo.Properties.FirstOrDefault(p => p.Name == prop.Name);
-                if (propInfo is null) 
-                    continue;
-                propInfo.Set = (obj, value) =>
+                if (jsonTypeInfo.Type != typeof(Game))
                 {
-                    if (obj is Game game)
-                        ReflectionMemberAccessHelper.SetPropertyValueOrThrow(game, prop.Name, value);
-                    else
-                        throw new InvalidCastException($"Can't cast object \"{obj}\" to {nameof(Game)}.");
+                    return;
+                }
+                foreach (var field in typeof(Game)
+                    .GetFields(BindingFlags.NonPublic | BindingFlags.Instance)
+                    .Where(f => !f.Name.StartsWith('<')))
+                {
+                    var fieldInfo = jsonTypeInfo.CreateJsonPropertyInfo(field.FieldType, field.Name);
+                    fieldInfo.Get = field.GetValue;
+                    fieldInfo.Set = field.SetValue;
+                    jsonTypeInfo.Properties.Add(fieldInfo);
+                }
+                foreach (var prop in typeof(Game).GetProperties(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance))
+                {
+                    var propInfo = jsonTypeInfo.Properties.FirstOrDefault(p => p.Name == prop.Name);
+                    if (propInfo is null)
+                    {
+                        continue;
+                    }
+                    propInfo.Set = (obj, value) =>
+                    {
+                        if (obj is Game game)
+                        {
+                            ReflectionMemberAccessHelper.SetPropertyValueOrThrow(game, prop.Name, value);
+                        }
+                        else
+                        {
+                            throw new InvalidCastException($"Can't cast object \"{obj}\" to {nameof(Game)}.");
+                        }
+                    };
+                }
+                var propsToHide = jsonTypeInfo.Properties
+                    .Where(p => p.Name is nameof(Game.DomainEvents) or nameof(Game.MovesHistory))
+                    .ToList();
+                propsToHide.ForEach(p => jsonTypeInfo.Properties.Remove(p));
+                jsonTypeInfo.CreateObject = () =>
+                {
+                    var game = (Game)RuntimeHelpers.GetUninitializedObject(typeof(Game));
+                    var domainEventsField = typeof(AggregateRoot<IDomainEvent>).GetField(
+                        domainEventsFieldName,
+                        BindingFlags.NonPublic | BindingFlags.Instance);
+                    if (domainEventsField is null)
+                    {
+                        throw new SerializationException($"Can't find \"{domainEventsFieldName}\" field.");
+                    }
+                    domainEventsField.SetValue(game, new List<IDomainEvent>());
+                    return game;
                 };
-            }
-
-            var propsToHide = jsonTypeInfo.Properties
-                .Where(p => p.Name is nameof(Game.DomainEvents) or nameof(Game.MovesHistory))
-                .ToList();
-            propsToHide.ForEach(p => jsonTypeInfo.Properties.Remove(p));
-            jsonTypeInfo.CreateObject = () =>
-            {
-                var game = (Game)RuntimeHelpers.GetUninitializedObject(typeof(Game));
-                var domainEventsField = typeof(AggregateRoot<IDomainEvent>).GetField(
-                                            domainEventsFieldName, 
-                                            BindingFlags.NonPublic | BindingFlags.Instance) 
-                                        ?? throw new SerializationException(
-                                            $"Can't find \"{domainEventsFieldName}\" field.");
-                domainEventsField.SetValue(game, new List<IDomainEvent>());
-                return game;
-            };
-        });
+            });
         return new()
         {
             TypeInfoResolver = jsonTypeResolver,
-            Converters = { new FenConverter(), new SanConverter() }
+            Converters = { new FenConverter(), new SanConverter() },
         };
     }
 
     private static long GetGameTimeoutUnixMilliseconds(Game game)
     {
-        var timeoutsAfter = game.CurrentPlayerColor == PlayerColor.White 
-            ? game.WhiteTimeLeft 
+        var timeoutsAfter = game.CurrentPlayerColor == PlayerColor.White
+            ? game.WhiteTimeLeft
             : game.BlackTimeLeft;
         var timeoutsAt = new DateTimeOffset(game.LastTimeUpdate + timeoutsAfter).ToUnixTimeMilliseconds();
         return timeoutsAt;

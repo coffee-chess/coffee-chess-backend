@@ -7,5 +7,5 @@ public enum GameActionType
     DeclineDrawOffer,
     ReceiveDrawOffer,
     GetDrawOfferDeclination,
-    Resign
+    Resign,
 }

@@ -19,16 +19,16 @@ public class ChessLibMovesValidatorService : IChessMovesValidatorService
         var fromSquare = ConvertSquareOrThrow(from);
         var toSquare = ConvertSquareOrThrow(to);
         var validMoves = game.Pos.GenerateMoves();
-        
-        var moveExt = validMoves
-            .FirstOrDefault(m => m.Move.FromSquare() == fromSquare 
+        var moveExt = validMoves.FirstOrDefault(
+            m => m.Move.FromSquare() == fromSquare
                                  && m.Move.ToSquare() == toSquare
-                                 && (m.Move.MoveType() != MoveTypes.Promotion 
+                                 && (m.Move.MoveType() != MoveTypes.Promotion
                                      || m.Move.PromotedPieceType() == promotionPieceType));
         if (moveExt == ExtMove.Empty || !moveExt.Move.IsValidMove())
+        {
             return MoveResult.Fail;
+        }
         var move = moveExt.Move;
-        
         var movedPiece = game.Pos.MovedPiece(move);
         var isCaptureOrPawnMove = game.Pos.IsCapture(move)
                                   || movedPiece == Pieces.BlackPawn
@@ -36,14 +36,16 @@ public class ChessLibMovesValidatorService : IChessMovesValidatorService
         var sanNotation = new SanNotation(game.Pos);
         var san = sanNotation.Convert(move);
         if (move.MoveType() == MoveTypes.Enpassant)
+        {
             san = ConvertEnPassantSanNotation(san);
+        }
         game.Pos.MakeMove(move, new State());
         return new MoveResult
         {
             Valid = true,
             FenAfterMove = new Fen(game.Pos.FenNotation),
             IsCaptureOrPawnMove = isCaptureOrPawnMove,
-            San = new San(san)
+            San = new San(san),
         };
     }
 
@@ -56,8 +58,7 @@ public class ChessLibMovesValidatorService : IChessMovesValidatorService
             Promotion.Knight => PieceTypes.Knight,
             Promotion.Bishop => PieceTypes.Bishop,
             Promotion.Rook => PieceTypes.Rook,
-            _ => throw new ArgumentOutOfRangeException(nameof(promotion), 
-                $"Unexpected argument for \"{nameof(Promotion)}\".")
+            _ => throw new ArgumentOutOfRangeException(nameof(promotion), $"Unexpected argument for \"{nameof(Promotion)}\"."),
         };
         return promotionPieceType;
     }
@@ -74,8 +75,7 @@ public class ChessLibMovesValidatorService : IChessMovesValidatorService
             6 => Rank.Rank6,
             7 => Rank.Rank7,
             8 => Rank.Rank8,
-            _ => throw new ArgumentOutOfRangeException(nameof(square), 
-                $"Unexpected square row \"{nameof(ChessSquare.Row)}\".")
+            _ => throw new ArgumentOutOfRangeException(nameof(square), $"Unexpected square row \"{nameof(ChessSquare.Row)}\"."),
         };
         var file = square.Column switch
         {
@@ -87,8 +87,7 @@ public class ChessLibMovesValidatorService : IChessMovesValidatorService
             'f' => File.FileF,
             'g' => File.FileG,
             'h' => File.FileH,
-            _ => throw new ArgumentOutOfRangeException(nameof(square), 
-                $"Unexpected square column \"{nameof(ChessSquare.Column)}\"")
+            _ => throw new ArgumentOutOfRangeException(nameof(square), $"Unexpected square column \"{nameof(ChessSquare.Column)}\""),
         };
         var convertedSquare = new Square((rank, file));
         return convertedSquare;
@@ -96,15 +95,12 @@ public class ChessLibMovesValidatorService : IChessMovesValidatorService
 
     private static string ConvertEnPassantSanNotation(string notation)
     {
-        // NOTE: It seems that Rudzoft.ChessLib.Notation.Notations.SanNotation converts an en passant move
-        // to something like "epgf6", i guess "ep" means "en passant", "gf6" means
-        // "a pawn from the g file takes a pawn from the f6 square. So it should be "gxf6".
         var result = new[]
         {
             notation[2],
             'x',
             notation[3],
-            notation[4]
+            notation[4],
         };
         return new string(result);
     }

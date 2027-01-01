@@ -10,7 +10,10 @@ public interface IGameClient
 
     public Task ChatMessageReceived(string username, string message, CancellationToken cancellationToken = default);
 
-    public Task MoveMade(string pgn, double whiteMillisecondsLeft, double blackMillisecondsLeft,
+    public Task MoveMade(
+        string pgn,
+        double whiteMillisecondsLeft,
+        double blackMillisecondsLeft,
         CancellationToken cancellationToken = default);
 
     public Task MoveFailed(string message, CancellationToken cancellationToken = default);
@@ -19,8 +22,7 @@ public interface IGameClient
 
     public Task GameActionPerformed(GameActionPayloadModel payload, CancellationToken cancellationToken = default);
 
-    public Task GameEnded(GameResult gameResult, string? message,
-        CancellationToken cancellationToken = default);
+    public Task GameEnded(GameResult gameResult, string? message, CancellationToken cancellationToken = default);
 
     public Task PlayerRatingUpdated(int oldRating, int newRating, CancellationToken cancellationToken = default);
 }

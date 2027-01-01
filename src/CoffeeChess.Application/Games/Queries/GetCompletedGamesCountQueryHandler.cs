@@ -7,5 +7,7 @@ public class GetCompletedGamesCountQueryHandler(
     ICompletedGameRepository gameRepository) : IRequestHandler<GetCompletedGamesCountQuery, int>
 {
     public async Task<int> Handle(GetCompletedGamesCountQuery request, CancellationToken cancellationToken)
-        => await gameRepository.GetCompletedGamesCountForPlayerAsync(request.PlayerId, cancellationToken);
+    {
+        return await gameRepository.GetCompletedGamesCountForPlayer(request.PlayerId, cancellationToken);
+    }
 }

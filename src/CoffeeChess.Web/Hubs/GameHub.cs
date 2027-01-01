@@ -15,7 +15,7 @@ public class GameHub(
 {
     public async Task SendChatMessage(string gameId, string message)
     {
-        var user = await GetUserAsync();
+        var user = await GetUser();
         var sendChatMessageCommand = new SendChatMessageCommand(gameId, user.UserName!, message);
         await mediator.Send(sendChatMessageCommand, Context.ConnectionAborted);
     }
@@ -28,8 +28,7 @@ public class GameHub(
 
     public async Task PerformGameAction(string gameId, GameActionType gameActionType)
     {
-        var performGameActionCommand = new PerformGameActionCommand(
-            gameId, Context.UserIdentifier!, gameActionType);
+        var performGameActionCommand = new PerformGameActionCommand(gameId, Context.UserIdentifier!, gameActionType);
         await mediator.Send(performGameActionCommand, Context.ConnectionAborted);
     }
 
@@ -39,11 +38,21 @@ public class GameHub(
         var checkForActiveGamesCommand = new CheckForActiveGameCommand(playerId);
         var activeGameId = await mediator.Send(checkForActiveGamesCommand);
         if (!string.IsNullOrEmpty(activeGameId))
-            await Clients.User(playerId).GameStarted(activeGameId);
+        {
+            await Clients
+                .User(playerId)
+                .GameStarted(activeGameId);
+        }
         await base.OnConnectedAsync();
     }
-    
-    private async Task<UserModel> GetUserAsync()
-        => await userManager.GetUserAsync(Context.User!)
-           ?? throw new UserNotFoundException(Context.UserIdentifier!);
+
+    private async Task<UserModel> GetUser()
+    {
+        var user = await userManager.GetUserAsync(Context.User!);
+        if (user is null)
+        {
+            throw new UserNotFoundException(Context.UserIdentifier!);
+        }
+        return user;
+    }
 }

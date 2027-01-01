@@ -15,7 +15,6 @@ public class GamesHistoryController(
         {
             return PartialView("_GamesHistory");
         }
-
         return View("GamesHistory");
     }
 
@@ -25,12 +24,11 @@ public class GamesHistoryController(
         {
             return PartialView("_Review");
         }
-
         return View("Review");
     }
 
     [HttpGet("/GamesHistory/GetGame/{gameId}")]
-    public async Task <IActionResult> GetGame(string gameId, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetGame(string gameId, CancellationToken cancellationToken)
     {
         try
         {
@@ -61,9 +59,15 @@ public class GamesHistoryController(
         var query = new GetCompletedGamesPageQuery(userId, pageNumber, pageSize);
         var games = await mediator.Send(query, cancellationToken);
         return Json(games);
-
     }
-    
-    private string GetUserIdOrThrow() => User.FindFirstValue(ClaimTypes.NameIdentifier) 
-                                         ?? throw new AuthenticationException("User not authenticated.");
+
+    private string GetUserIdOrThrow()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId is null)
+        {
+            throw new AuthenticationException("User not authenticated.");
+        }
+        return userId;
+    }
 }

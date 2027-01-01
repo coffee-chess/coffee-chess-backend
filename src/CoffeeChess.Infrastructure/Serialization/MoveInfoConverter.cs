@@ -9,18 +9,23 @@ public class MoveInfoConverter : JsonConverter<MoveInfo>
     public override MoveInfo Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
         if (reader.TokenType == JsonTokenType.Null)
+        {
             return default;
+        }
         using var document = JsonDocument.ParseValue(ref reader);
         var root = document.RootElement;
         var policy = options.PropertyNamingPolicy;
-        var sanString = GetPropertyElementOrThrow(root, GetPropertyName(policy, nameof(MoveInfo.San)))
-                           .GetString() 
-                       ?? throw new JsonException($"Can't cast \"{nameof(MoveInfo.San)}\" property to string.");
+        var sanString = GetPropertyElementOrThrow(root, GetPropertyName(policy, nameof(MoveInfo.San))).GetString();
+        if (sanString is null)
+        {
+            throw new JsonException($"Can't cast \"{nameof(MoveInfo.San)}\" property to string.");
+        }
         var san = new San(sanString);
-        var timeAfterMoveElement = GetPropertyElementOrThrow(
-            root, GetPropertyName(policy, nameof(MoveInfo.TimeAfterMove)));
+        var timeAfterMoveElement = GetPropertyElementOrThrow(root, GetPropertyName(policy, nameof(MoveInfo.TimeAfterMove)));
         if (!timeAfterMoveElement.TryGetDouble(out var timeAfterMoveMicroseconds))
+        {
             throw new JsonException($"Can't get double from JsonElement \"{timeAfterMoveElement.ToString()}\".");
+        }
         var timeAfterMove = TimeSpan.FromMicroseconds(timeAfterMoveMicroseconds);
         return new(san, timeAfterMove);
     }
@@ -35,14 +40,18 @@ public class MoveInfoConverter : JsonConverter<MoveInfo>
         JsonSerializer.Serialize(writer, value.TimeAfterMove.TotalMicroseconds, options);
         writer.WriteEndObject();
     }
-    
-    private static string GetPropertyName(JsonNamingPolicy? policy, string propertyName) 
-        => policy?.ConvertName(propertyName) ?? propertyName;
+
+    private static string GetPropertyName(JsonNamingPolicy? policy, string propertyName)
+    {
+        return policy?.ConvertName(propertyName) ?? propertyName;
+    }
 
     private static JsonElement GetPropertyElementOrThrow(JsonElement root, string propertyName)
     {
         if (!root.TryGetProperty(propertyName, out var property))
+        {
             throw new JsonException($"Property \"{propertyName}\" not found");
+        }
         return property;
     }
 }

@@ -5,7 +5,7 @@ namespace CoffeeChess.Domain.Games.Repositories.Interfaces;
 
 public interface IGameRepository : IBaseRepository<Game>
 {
-    public IAsyncEnumerable<Game> GetFinishedByTimeoutGamesAsync();
+    public IAsyncEnumerable<Game> GetFinishedByTimeoutGames();
 
-    public Task<string?> CheckPlayerForActiveGameAsync(string playerId);
+    public Task<string?> CheckPlayerForActiveGame(string playerId);
 }

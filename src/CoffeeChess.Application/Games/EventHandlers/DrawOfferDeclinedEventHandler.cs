@@ -8,5 +8,7 @@ public class DrawOfferDeclinedEventHandler(
     IGameEventNotifierService notifier) : INotificationHandler<DrawOfferDeclined>
 {
     public async Task Handle(DrawOfferDeclined notification, CancellationToken cancellationToken)
-        => await notifier.NotifyDrawOfferDeclined(notification.RejectingId, notification.SenderId, cancellationToken);
+    {
+        await notifier.NotifyDrawOfferDeclined(notification.RejectingId, notification.SenderId, cancellationToken);
+    }
 }

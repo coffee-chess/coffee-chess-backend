@@ -8,7 +8,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CoffeeChess.Web.Controllers;
 
-public class GameController(IMediator mediator) : Controller
+public class GameController(
+    IMediator mediator) : Controller
 {
     public IActionResult GameCreation()
     {
@@ -16,7 +17,6 @@ public class GameController(IMediator mediator) : Controller
         {
             return PartialView("_GameCreation");
         }
-
         return View("GameCreation");
     }
 
@@ -26,51 +26,52 @@ public class GameController(IMediator mediator) : Controller
         {
             return PartialView("_GameCreationExtended");
         }
-
         return View("GameCreationExtended");
     }
 
     public IActionResult CreateGame(ChallengeSettingsViewModel settings)
     {
         if (!ModelState.IsValid)
+        {
             return BadRequest(ModelState);
-        
+        }
         if (Request.Headers.XRequestedWith == "XMLHttpRequest")
         {
             return PartialView("_GameWaiting", settings);
         }
-
         return View("GameWaiting", settings);
     }
 
-    [HttpPost("Game/GameCreation/QueueOrFindChallenge")]
-    public async Task<IActionResult> QueueOrFindChallenge([FromBody] ChallengeSettingsViewModel settings)
-    {
-        if (!ModelState.IsValid)
-            return BadRequest(ModelState);
-        
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (userId is null)
-            return Unauthorized();
-        
-        await mediator.Send(new QueueOrFindChallengeCommand(
-            userId, 
-            settings.Minutes, 
-            settings.Increment, 
-            settings.ColorPreference, 
-            settings.MinRating, 
-            settings.MaxRating));
-        return Ok();
-    }
-    
     public IActionResult Play(string gameId)
     {
         if (Request.Headers.XRequestedWith == "XMLHttpRequest")
         {
             return PartialView("_Game");
         }
-
         return View("Game");
+    }
+
+    [HttpPost("Game/GameCreation/QueueOrFindChallenge")]
+    public async Task<IActionResult> QueueOrFindChallenge([FromBody] ChallengeSettingsViewModel settings)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId is null)
+        {
+            return Unauthorized();
+        }
+        await mediator.Send(
+            new QueueOrFindChallengeCommand(
+                userId,
+                settings.Minutes,
+                settings.Increment,
+                settings.ColorPreference,
+                settings.MinRating,
+                settings.MaxRating));
+        return Ok();
     }
 
     [HttpGet("/Game/GetGameInfo/{gameId}")]
@@ -78,7 +79,9 @@ public class GameController(IMediator mediator) : Controller
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (userId is null)
+        {
             return Unauthorized();
+        }
         var getGameInfoCommand = new GetPlayerGameInfoCommand(gameId, userId);
         return Json(await mediator.Send(getGameInfoCommand));
     }

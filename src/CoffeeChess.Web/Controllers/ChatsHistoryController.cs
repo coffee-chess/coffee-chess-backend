@@ -6,7 +6,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CoffeeChess.Web.Controllers;
 
-public class ChatsHistoryController(IMediator mediator) : Controller
+public class ChatsHistoryController(
+    IMediator mediator) : Controller
 {
     [HttpGet("/Chats/{gameId}")]
     public async Task<IActionResult> GetChatHistory(string gameId)

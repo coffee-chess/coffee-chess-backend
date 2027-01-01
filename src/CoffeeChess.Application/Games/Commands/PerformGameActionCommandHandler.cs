@@ -11,26 +11,28 @@ public class PerformGameActionCommandHandler(
 {
     public async Task Handle(PerformGameActionCommand request, CancellationToken cancellationToken)
     {
-        var game = await gameRepository.GetByIdAsync(request.GameId, cancellationToken)
-                   ?? throw new NotFoundException(nameof(Game), request.GameId);
-
+        var game = await gameRepository.GetById(request.GameId, cancellationToken);
+        if (game is null)
+        {
+            throw new NotFoundException(nameof(Game), request.GameId);
+        }
         switch (request.GameActionType)
         {
             case GameActionType.SendDrawOffer:
                 game.OfferADraw(request.PlayerId);
-                await gameRepository.SaveChangesAsync(game, cancellationToken);
+                await gameRepository.SaveChanges(game, cancellationToken);
                 break;
             case GameActionType.AcceptDrawOffer:
                 game.AcceptDrawOffer(request.PlayerId);
-                await gameRepository.SaveChangesAsync(game, cancellationToken);
+                await gameRepository.SaveChanges(game, cancellationToken);
                 break;
             case GameActionType.DeclineDrawOffer:
                 game.DeclineDrawOffer(request.PlayerId);
-                await gameRepository.SaveChangesAsync(game, cancellationToken);
+                await gameRepository.SaveChanges(game, cancellationToken);
                 break;
             case GameActionType.Resign:
                 game.Resign(request.PlayerId);
-                await gameRepository.SaveChangesAsync(game, cancellationToken);
+                await gameRepository.SaveChanges(game, cancellationToken);
                 break;
             case GameActionType.ReceiveDrawOffer:
             case GameActionType.GetDrawOfferDeclination:

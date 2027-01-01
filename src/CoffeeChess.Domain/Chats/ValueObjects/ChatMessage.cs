@@ -1,3 +1,5 @@
 ﻿namespace CoffeeChess.Domain.Chats.ValueObjects;
 
-public record struct ChatMessage(string Username, string Message);
+public readonly record struct ChatMessage(
+    string Username,
+    string Message);

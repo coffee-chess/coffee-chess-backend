@@ -1,6 +1,7 @@
 ﻿using System.Text.Json;
 using System.Text.Json.Serialization;
 using CoffeeChess.Domain.Chats.ValueObjects;
+
 namespace CoffeeChess.Infrastructure.Serialization;
 
 public class ChatMessageConverter : JsonConverter<ChatMessage>
@@ -8,16 +9,22 @@ public class ChatMessageConverter : JsonConverter<ChatMessage>
     public override ChatMessage Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
         if (reader.TokenType == JsonTokenType.Null)
+        {
             return default;
+        }
         using var document = JsonDocument.ParseValue(ref reader);
         var root = document.RootElement;
         var policy = options.PropertyNamingPolicy;
-        var username = GetPropertyElementOrThrow(root, GetPropertyName(policy, nameof(ChatMessage.Username)))
-                           .GetString() 
-                       ?? throw new JsonException($"Can't cast \"{nameof(ChatMessage.Username)}\" property to string.");
-        var message = GetPropertyElementOrThrow(root, GetPropertyName(policy, nameof(ChatMessage.Message)))
-                          .GetString() 
-                      ?? throw new JsonException($"Can't cast \"{nameof(ChatMessage.Message)}\" property to string.");
+        var username = GetPropertyElementOrThrow(root, GetPropertyName(policy, nameof(ChatMessage.Username))).GetString();
+        if (username is null)
+        {
+            throw new JsonException($"Can't cast \"{nameof(ChatMessage.Username)}\" property to string.");
+        }
+        var message = GetPropertyElementOrThrow(root, GetPropertyName(policy, nameof(ChatMessage.Message))).GetString();
+        if (message is null)
+        {
+            throw new JsonException($"Can't cast \"{nameof(ChatMessage.Message)}\" property to string.");
+        }
         return new(username, message);
     }
 
@@ -31,14 +38,18 @@ public class ChatMessageConverter : JsonConverter<ChatMessage>
         JsonSerializer.Serialize(writer, value.Message, options);
         writer.WriteEndObject();
     }
-    
-    private static string GetPropertyName(JsonNamingPolicy? policy, string propertyName) 
-        => policy?.ConvertName(propertyName) ?? propertyName;
+
+    private static string GetPropertyName(JsonNamingPolicy? policy, string propertyName)
+    {
+        return policy?.ConvertName(propertyName) ?? propertyName;
+    }
 
     private static JsonElement GetPropertyElementOrThrow(JsonElement root, string propertyName)
     {
         if (!root.TryGetProperty(propertyName, out var property))
+        {
             throw new JsonException($"Property \"{propertyName}\" not found");
+        }
         return property;
     }
 }
