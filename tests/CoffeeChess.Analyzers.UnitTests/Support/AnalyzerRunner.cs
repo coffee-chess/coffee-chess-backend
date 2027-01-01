@@ -13,6 +13,7 @@ internal static class AnalyzerRunner
         MetadataReference.CreateFromFile(typeof(TestAttribute).Assembly.Location),
         MetadataReference.CreateFromFile(typeof(Assert).Assembly.Location),
         MetadataReference.CreateFromFile(System.Reflection.Assembly.Load("System.Runtime").Location),
+        MetadataReference.CreateFromFile(System.Reflection.Assembly.Load("System.Collections").Location),
     ];
 
     internal static async Task<string> Analyze(DiagnosticAnalyzer analyzer, params string[] sources)

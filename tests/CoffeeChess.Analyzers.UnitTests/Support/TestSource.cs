@@ -6,13 +6,14 @@ internal static class TestSource
 
     internal static string Create(
         string name = Name,
-        string display = "increment increases the value",
+        string? display = "increment increases the value",
         string attributes = "[Test]",
         string method = "Check",
         string given = "var counter = new Counter();",
         string when = "counter.Increment();",
         string assertion = "await Assert.That(counter.Value).IsEqualTo(1);")
     {
+        var description = display == null ? "" : $"[DisplayName(\"{display}\")]";
         return $$"""
             using System.Threading.Tasks;
             using TUnit.Assertions;
@@ -21,10 +22,12 @@ internal static class TestSource
 
             namespace Tests.Counter;
 
+            using Model;
+
             public sealed class {{name}}
             {
                 {{attributes}}
-                [DisplayName("{{display}}")]
+                {{description}}
                 public async Task {{method}}()
                 {
                     // Given
@@ -39,8 +42,6 @@ internal static class TestSource
     }
 
     internal const string Counter = """
-        global using Model;
-
         namespace Model;
 
         public class Counter
