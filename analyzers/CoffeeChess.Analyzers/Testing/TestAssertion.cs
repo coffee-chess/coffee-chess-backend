@@ -30,7 +30,8 @@ internal sealed class TestAssertion(
         {
             return null;
         }
-        var chain = Members(assertion).ToArray();
+        var chain = Members(assertion)
+            .ToArray();
         if (chain.Length < 2 || chain.Any(m => m.Name.Identifier.ValueText is "And" or "Or"))
         {
             return null;
