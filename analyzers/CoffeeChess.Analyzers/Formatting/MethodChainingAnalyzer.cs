@@ -31,7 +31,7 @@ public sealed class MethodChainingAnalyzer : RuleAnalyzer
         {
             return;
         }
-        var chained = access.Expression is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax };
+        var chained = access.Expression is InvocationExpressionSyntax;
         var separator = chained ? layout.Continuation(call.SpanStart) : "";
         while (true)
         {

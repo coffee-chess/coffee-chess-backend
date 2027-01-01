@@ -8,11 +8,14 @@ namespace CoffeeChess.Analyzers;
 
 internal sealed class TestAssertion(
     ExpressionSyntax actual,
-    bool throwsException)
+    bool throwsException,
+    bool hasExpectedLocal)
 {
     internal ExpressionSyntax Actual { get; } = actual;
 
     internal bool ThrowsException { get; } = throwsException;
+
+    internal bool HasExpectedLocal { get; } = hasExpectedLocal;
 
     internal static TestAssertion? Parse(UnitTest test, TestSections sections)
     {
@@ -30,7 +33,8 @@ internal sealed class TestAssertion(
         {
             return null;
         }
-        var chain = Members(assertion).ToArray();
+        var chain = Members(assertion)
+            .ToArray();
         if (chain.Length < 2 || chain.Any(m => m.Name.Identifier.ValueText is "And" or "Or"))
         {
             return null;
@@ -40,12 +44,9 @@ internal sealed class TestAssertion(
         {
             return null;
         }
-        if (chain.Any(member => UsesExpectedLocal(test, member)))
-        {
-            return null;
-        }
+        var hasExpectedLocal = chain.Any(member => UsesExpectedLocal(test, member));
         var throws = chain.Any(m => m.Name.Identifier.ValueText is "Throws" or "ThrowsExactly" or "ThrowsException");
-        return new TestAssertion(calls[0].ArgumentList.Arguments[0].Expression, throws);
+        return new TestAssertion(calls[0].ArgumentList.Arguments[0].Expression, throws, hasExpectedLocal);
     }
 
     private static bool UsesExpectedLocal(UnitTest test, MemberAccessExpressionSyntax member)

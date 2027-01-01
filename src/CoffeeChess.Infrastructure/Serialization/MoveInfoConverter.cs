@@ -15,7 +15,8 @@ public class MoveInfoConverter : JsonConverter<MoveInfo>
         using var document = JsonDocument.ParseValue(ref reader);
         var root = document.RootElement;
         var policy = options.PropertyNamingPolicy;
-        var sanString = GetPropertyElementOrThrow(root, GetPropertyName(policy, nameof(MoveInfo.San))).GetString();
+        var sanString = GetPropertyElementOrThrow(root, GetPropertyName(policy, nameof(MoveInfo.San)))
+            .GetString();
         if (sanString is null)
         {
             throw new JsonException($"Can't cast \"{nameof(MoveInfo.San)}\" property to string.");

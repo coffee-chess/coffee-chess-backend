@@ -17,7 +17,8 @@ public sealed class TestExecutionAnalyzer() : TestRuleAnalyzer(Error("CC2004", "
         {
             if (attribute.AttributeClass?.ToDisplayString() is "TUnit.Core.SkipAttribute" or "TUnit.Core.NotInParallelAttribute")
             {
-                Report(test, attribute.ApplicationSyntaxReference?.GetSyntax(test.Context.CancellationToken).GetLocation());
+                var syntax = attribute.ApplicationSyntaxReference?.GetSyntax(test.Context.CancellationToken);
+                Report(test, syntax?.GetLocation());
             }
         }
     }
