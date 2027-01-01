@@ -34,6 +34,7 @@ e.g.
 Branches that do not follow this convention must be rejected.
 ```
 
+- every issue must be resolved through a pull request. Leave the description empty, as CI automatically adds `Closes #<issue-number>`
 - issue branches should be named like `<feat|fix|refactor|test|ci|docs|chore>/<issue-number>-<message>`. The message should start with an action, e.g.
     - `refactor/134-move-projects-to-src`
     - `ci/135-validate-commit-messages`
