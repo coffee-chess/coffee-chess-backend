@@ -7,6 +7,7 @@ EXPOSE 8081
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /repo
+COPY Directory.Build.props ./
 COPY src/Directory.Build.props src/
 COPY .editorconfig .
 COPY analyzers/ analyzers/

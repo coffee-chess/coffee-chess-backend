@@ -1,4 +1,5 @@
 <Project>
+  <Import Project="../Directory.Build.props" />
   <ItemGroup Condition="$(MSBuildProjectName.EndsWith('.UnitTests')) and '$(MSBuildProjectName)' != 'CoffeeChess.Analyzers.UnitTests' and '$(RunAnalyzers)' != 'false'">
     <ProjectReference Include="$(MSBuildThisFileDirectory)../analyzers/CoffeeChess.Analyzers/CoffeeChess.Analyzers.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
