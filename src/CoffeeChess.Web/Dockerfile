@@ -11,6 +11,7 @@ COPY Directory.Build.props ./
 COPY src/Directory.Build.props src/
 COPY .editorconfig .
 COPY analyzers/ analyzers/
+COPY Directory.Packages.props ./
 COPY ["src/CoffeeChess.Web/CoffeeChess.Web.csproj", "src/CoffeeChess.Web/"]
 COPY ["src/CoffeeChess.Domain/CoffeeChess.Domain.csproj", "src/CoffeeChess.Domain/"]
 COPY ["src/CoffeeChess.Infrastructure/CoffeeChess.Infrastructure.csproj", "src/CoffeeChess.Infrastructure/"]

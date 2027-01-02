@@ -1,5 +1,5 @@
 #:property PublishAot=false
-#:package Microsoft.CodeAnalysis.CSharp@4.11.0
+#:package Microsoft.CodeAnalysis.CSharp
 
 using System.Formats.Tar;
 using Microsoft.CodeAnalysis;

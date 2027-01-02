@@ -6,8 +6,8 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="JetBrains.Annotations" Version="2026.2.0" />
-      <PackageReference Include="MediatR" Version="15.0.0" />
+      <PackageReference Include="JetBrains.Annotations" />
+      <PackageReference Include="MediatR" />
     </ItemGroup>
 
     <ItemGroup>
