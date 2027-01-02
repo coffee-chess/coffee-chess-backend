@@ -1,6 +1,6 @@
-namespace CoffeeChess.Analyzers.UnitTests.Domain.AnalyzerRunner;
+using Runner = CoffeeChess.Analyzers.UnitTests.Help.AnalyzerRunner;
 
-using CoffeeChess.Analyzers.UnitTests.Help;
+namespace CoffeeChess.Analyzers.UnitTests.Domain.AnalyzerRunner;
 
 public sealed class Analyze_WhenDeclaringDomainEvent_RequiresImmutableRecord
 {
@@ -16,7 +16,7 @@ public sealed class Analyze_WhenDeclaringDomainEvent_RequiresImmutableRecord
         const string contract = "namespace CoffeeChess.Domain.Shared.Interfaces { public interface IDomainEvent {} }";
         var code = "using CoffeeChess.Domain.Shared.Interfaces; " + source;
         // When
-        var diagnostics = await AnalyzerRunner.Analyze(analyzer, code, contract);
+        var diagnostics = await Runner.Analyze(analyzer, code, contract);
         // Then
         await Assert
             .That(diagnostics)

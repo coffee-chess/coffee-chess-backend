@@ -1,6 +1,6 @@
-namespace CoffeeChess.Analyzers.UnitTests.Formatting.AnalyzerRunner;
+using Runner = CoffeeChess.Analyzers.UnitTests.Help.AnalyzerRunner;
 
-using CoffeeChess.Analyzers.UnitTests.Help;
+namespace CoffeeChess.Analyzers.UnitTests.Formatting.AnalyzerRunner;
 
 public sealed class Analyze_WhenOrderingMethods_GroupsByReturnType
 {
@@ -15,7 +15,7 @@ public sealed class Analyze_WhenOrderingMethods_GroupsByReturnType
         // Given
         var analyzer = new MethodOrderAnalyzer();
         // When
-        var diagnostics = await AnalyzerRunner.Analyze(analyzer, source);
+        var diagnostics = await Runner.Analyze(analyzer, source);
         // Then
         await Assert
             .That(diagnostics)

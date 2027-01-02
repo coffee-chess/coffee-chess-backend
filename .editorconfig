@@ -1,6 +1,6 @@
 root = true
 
-[{src,analyzers}/**/*.cs]
+[{src,analyzers,tests}/**/*.cs]
 indent_style = space
 indent_size = 4
 tab_width = 4
@@ -97,19 +97,6 @@ dotnet_diagnostic.CA2016.severity = error
 generated_code = true
 
 [tests/**/*.cs]
-dotnet_diagnostic.CC1001.severity = none
-dotnet_diagnostic.CC1002.severity = none
-dotnet_diagnostic.CC1004.severity = none
-dotnet_diagnostic.CC1005.severity = none
-dotnet_diagnostic.CC1006.severity = none
-dotnet_diagnostic.CC1007.severity = none
-dotnet_diagnostic.CC1008.severity = none
-dotnet_diagnostic.CC1009.severity = none
-dotnet_diagnostic.CC1010.severity = none
-dotnet_diagnostic.CC1011.severity = none
-dotnet_diagnostic.CC1013.severity = none
-dotnet_diagnostic.CC1014.severity = none
-dotnet_diagnostic.CC1015.severity = none
 dotnet_diagnostic.CC3001.severity = none
 dotnet_diagnostic.CC3002.severity = none
 dotnet_diagnostic.CC3004.severity = none

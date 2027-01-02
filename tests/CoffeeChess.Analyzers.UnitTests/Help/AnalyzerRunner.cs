@@ -1,9 +1,9 @@
-namespace CoffeeChess.Analyzers.UnitTests.Help;
-
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
+
+namespace CoffeeChess.Analyzers.UnitTests.Help;
 
 internal static class AnalyzerRunner
 {
@@ -18,8 +18,8 @@ internal static class AnalyzerRunner
 
     internal static async Task<string> Analyze(DiagnosticAnalyzer analyzer, params string[] sources)
     {
-        var trees = sources.Select((source, index) =>
-            CSharpSyntaxTree.ParseText(source, path: index == 0 ? TestSource.Name + ".cs" : $"Sample{index}.cs"));
+        var trees = sources.Select(
+            (source, index) => CSharpSyntaxTree.ParseText(source, path: index == 0 ? TestSource.Name + ".cs" : $"Sample{index}.cs"));
         var compilation = CSharpCompilation.Create(
             analyzer is TestAnalyzer ? "CoffeeChess.Domain.UnitTests" : "CoffeeChess.Domain",
             trees,

@@ -1,6 +1,7 @@
-namespace CoffeeChess.Analyzers.UnitTests.Testing.AnalyzerRunner;
-
 using CoffeeChess.Analyzers.UnitTests.Help;
+using Runner = CoffeeChess.Analyzers.UnitTests.Help.AnalyzerRunner;
+
+namespace CoffeeChess.Analyzers.UnitTests.Testing.AnalyzerRunner;
 
 public sealed class Analyze_WhenComparingTestResults_RejectsEntireEntities
 {
@@ -14,7 +15,7 @@ public sealed class Analyze_WhenComparingTestResults_RejectsEntireEntities
         var analyzer = new AssertionTargetAnalyzer();
         var code = TestSource.Create(assertion: $"await Assert.That({source}).IsEqualTo({source});");
         // When
-        var diagnostics = await AnalyzerRunner.Analyze(analyzer, code, TestSource.Counter);
+        var diagnostics = await Runner.Analyze(analyzer, code, TestSource.Counter);
         // Then
         await Assert
             .That(diagnostics)

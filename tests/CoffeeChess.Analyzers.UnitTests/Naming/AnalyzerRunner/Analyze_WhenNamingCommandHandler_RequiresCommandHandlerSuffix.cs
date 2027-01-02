@@ -1,6 +1,6 @@
-namespace CoffeeChess.Analyzers.UnitTests.Naming.AnalyzerRunner;
+using Runner = CoffeeChess.Analyzers.UnitTests.Help.AnalyzerRunner;
 
-using CoffeeChess.Analyzers.UnitTests.Help;
+namespace CoffeeChess.Analyzers.UnitTests.Naming.AnalyzerRunner;
 
 public sealed class Analyze_WhenNamingCommandHandler_RequiresCommandHandlerSuffix
 {
@@ -16,7 +16,7 @@ public sealed class Analyze_WhenNamingCommandHandler_RequiresCommandHandlerSuffi
         const string command = "namespace Games.Commands; public record MoveCommand : MediatR.IRequest;";
         var code = $"class {source} : MediatR.IRequestHandler<Games.Commands.MoveCommand> {{}}";
         // When
-        var diagnostics = await AnalyzerRunner.Analyze(analyzer, code, command, contract);
+        var diagnostics = await Runner.Analyze(analyzer, code, command, contract);
         // Then
         await Assert
             .That(diagnostics)

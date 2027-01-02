@@ -1,6 +1,6 @@
-namespace CoffeeChess.Analyzers.UnitTests.Domain.AnalyzerRunner;
+using Runner = CoffeeChess.Analyzers.UnitTests.Help.AnalyzerRunner;
 
-using CoffeeChess.Analyzers.UnitTests.Help;
+namespace CoffeeChess.Analyzers.UnitTests.Domain.AnalyzerRunner;
 
 public sealed class Analyze_WhenDeclaringValueObject_RejectsMutableState
 {
@@ -16,7 +16,7 @@ public sealed class Analyze_WhenDeclaringValueObject_RejectsMutableState
         var analyzer = new ValueObjectImmutabilityAnalyzer();
         var code = "namespace Games.ValueObjects; " + source;
         // When
-        var diagnostics = await AnalyzerRunner.Analyze(analyzer, code);
+        var diagnostics = await Runner.Analyze(analyzer, code);
         // Then
         await Assert
             .That(diagnostics)

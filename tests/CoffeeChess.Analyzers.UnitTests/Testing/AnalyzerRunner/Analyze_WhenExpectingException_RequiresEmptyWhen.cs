@@ -1,6 +1,7 @@
-namespace CoffeeChess.Analyzers.UnitTests.Testing.AnalyzerRunner;
-
 using CoffeeChess.Analyzers.UnitTests.Help;
+using Runner = CoffeeChess.Analyzers.UnitTests.Help.AnalyzerRunner;
+
+namespace CoffeeChess.Analyzers.UnitTests.Testing.AnalyzerRunner;
 
 public sealed class Analyze_WhenExpectingException_RequiresEmptyWhen
 {
@@ -14,7 +15,7 @@ public sealed class Analyze_WhenExpectingException_RequiresEmptyWhen
         var analyzer = new TestedMemberAnalyzer();
         var code = TestSource.Create(when: source, assertion: "await Assert.That(() => counter.Increment()).Throws<System.Exception>();");
         // When
-        var diagnostics = await AnalyzerRunner.Analyze(analyzer, code, TestSource.Counter);
+        var diagnostics = await Runner.Analyze(analyzer, code, TestSource.Counter);
         // Then
         await Assert
             .That(diagnostics)

@@ -1,6 +1,6 @@
-namespace CoffeeChess.Analyzers.UnitTests.Formatting.AnalyzerRunner;
+using Runner = CoffeeChess.Analyzers.UnitTests.Help.AnalyzerRunner;
 
-using CoffeeChess.Analyzers.UnitTests.Help;
+namespace CoffeeChess.Analyzers.UnitTests.Formatting.AnalyzerRunner;
 
 public sealed class Analyze_WhenParametersFit_RequiresOneLine
 {
@@ -13,7 +13,7 @@ public sealed class Analyze_WhenParametersFit_RequiresOneLine
         // Given
         var analyzer = new ParameterWrappingAnalyzer();
         // When
-        var diagnostics = await AnalyzerRunner.Analyze(analyzer, source);
+        var diagnostics = await Runner.Analyze(analyzer, source);
         // Then
         await Assert
             .That(diagnostics)

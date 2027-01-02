@@ -1,6 +1,7 @@
-namespace CoffeeChess.Analyzers.UnitTests.Testing.AnalyzerRunner;
-
 using CoffeeChess.Analyzers.UnitTests.Help;
+using Runner = CoffeeChess.Analyzers.UnitTests.Help.AnalyzerRunner;
+
+namespace CoffeeChess.Analyzers.UnitTests.Testing.AnalyzerRunner;
 
 public sealed class Analyze_WhenCheckingTwoDisplayNames_RequiresDistinctDescriptions
 {
@@ -15,7 +16,7 @@ public sealed class Analyze_WhenCheckingTwoDisplayNames_RequiresDistinctDescript
         var first = TestSource.Create();
         var second = TestSource.Create(name: "Increment_WhenPositive_IncreasesValue", display: source);
         // When
-        var diagnostics = await AnalyzerRunner.Analyze(analyzer, first, second, TestSource.Counter);
+        var diagnostics = await Runner.Analyze(analyzer, first, second, TestSource.Counter);
         // Then
         await Assert
             .That(diagnostics)
