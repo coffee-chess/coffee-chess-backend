@@ -1,0 +1,49 @@
+name: Removed unit tests
+
+on:
+  pull_request:
+    branches: [develop]
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  compare:
+    name: Compare unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare unit tests with the merge base
+        id: compare
+        shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          report="$RUNNER_TEMP/removed-tests.txt"
+          bash .github/scripts/removed-tests.sh "$BASE" "$HEAD_SHA" > "$report"
+          if [[ -s "$report" ]]; then
+            echo "removed=true" >> "$GITHUB_OUTPUT"
+            sed 's/^/    /' "$report" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Publish neutral check
+        if: steps.compare.outputs.removed == 'true' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          report="$RUNNER_TEMP/removed-tests.txt"
+          count=$(wc -l < "$report")
+          title="Removed unit tests and cases: $count"
+          summary=$(head -c 48000 "$report" | sed 's/^/    /')
+
+          gh api "repos/$GITHUB_REPOSITORY/check-runs" --silent \
+            -f name="$title" -f head_sha="$HEAD_SHA" \
+            -f status=completed -f conclusion=neutral \
+            -f "output[title]=$title" \
+            -f "output[summary]=$summary"
