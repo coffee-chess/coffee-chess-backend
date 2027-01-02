@@ -19,3 +19,10 @@ jobs:
         with:
           dotnet-version: '11.0.x'
       - run: dotnet build CoffeeChess.sln --configuration Release
+      - name: Check the analyzers with their own rules
+        run: |
+          project=analyzers/CoffeeChess.Analyzers
+          assembly=$(dotnet msbuild "$project" -property:Configuration=Release -getProperty:TargetPath)
+          cp "$assembly" "$RUNNER_TEMP/CoffeeChess.Analyzers.dll"
+          dotnet build "$project" --configuration Release --no-restore --no-incremental \
+            -p:SelfAnalyzer="$RUNNER_TEMP/CoffeeChess.Analyzers.dll"
