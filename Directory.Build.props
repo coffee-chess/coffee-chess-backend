@@ -1,0 +1,16 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>15.0</LangVersion>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <Target Name="CheckCompilerSettings" BeforeTargets="CoreCompile"
+          Condition="'$(RunAnalyzers)' != 'false' and Exists('$(MSBuildProjectFullPath)')">
+    <XmlPeek XmlInputPath="$(MSBuildProjectFullPath)"
+             Query="/Project//PropertyGroup/*[local-name()='LangVersion' or local-name()='Nullable']">
+      <Output TaskParameter="Result" ItemName="_CompilerOverrides" />
+    </XmlPeek>
+    <Error Condition="'@(_CompilerOverrides)' != ''"
+           Text="Remove LangVersion and Nullable from $(MSBuildProjectFile). These settings belong in Directory.Build.props." />
+  </Target>
+</Project>
