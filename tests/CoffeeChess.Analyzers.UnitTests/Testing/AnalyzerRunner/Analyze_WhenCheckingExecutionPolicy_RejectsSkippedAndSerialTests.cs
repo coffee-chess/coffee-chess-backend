@@ -7,6 +7,7 @@ public sealed class Analyze_WhenCheckingExecutionPolicy_RejectsSkippedAndSerialT
     [Test]
     [Arguments("[Test]", "")]
     [Arguments("[Test, Skip(\"reason\")]", "CC2004")]
+    [Arguments("[Test, Explicit]", "CC2004")]
     [Arguments("[Test, NotInParallel]", "CC2004")]
     [DisplayName("unit tests must run without skip or parallelism restrictions")]
     public async Task Check(string source, string expected)
