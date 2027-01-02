@@ -18,7 +18,14 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '11.0.x'
-      - run: |
+      - name: Run all discovered unit tests
+        shell: bash
+        run: |
           for project in tests/*.UnitTests/*.csproj; do
-            dotnet test --project "$project" --configuration Release -p:RunAnalyzers=false
+            echo "Discovering tests in $project"
+            args=(--project "$project" --configuration Release -p:RunAnalyzers=false)
+            results=$(mktemp -d)
+            dotnet test "${args[@]}" --list-tests json > "$results/tests.json"
+            dotnet test "${args[@]}" --no-build --results-directory "$results" --report-trx --report-trx-filename results.trx
+            dotnet run --file .github/scripts/CheckTestResults.cs -- "$results"
           done
