@@ -6,8 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="TUnit" Version="1.96.0" />
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.11.0" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <ProjectReference Include="../../analyzers/CoffeeChess.Analyzers/CoffeeChess.Analyzers.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="true" />
   </ItemGroup>
