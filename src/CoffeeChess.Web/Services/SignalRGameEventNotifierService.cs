@@ -1,13 +1,9 @@
-﻿using CoffeeChess.Application.Games.Commands;
-using CoffeeChess.Application.Games.Dto;
-using CoffeeChess.Application.Games.Payloads;
+﻿using CoffeeChess.Application.Games.Payloads;
 using CoffeeChess.Application.Games.Services.Interfaces;
 using CoffeeChess.Domain.Games.Enums;
 using CoffeeChess.Domain.Players.AggregatesRoots;
 using CoffeeChess.Domain.Players.Repositories.Interfaces;
-using CoffeeChess.Web.Exceptions;
 using CoffeeChess.Web.Hubs;
-using CoffeeChess.Web.Models.ViewModels;
 using MediatR;
 using Microsoft.AspNetCore.SignalR;
 

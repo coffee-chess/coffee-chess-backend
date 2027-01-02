@@ -93,6 +93,10 @@ dotnet_diagnostic.IDE0083.severity = error
 dotnet_diagnostic.CA1849.severity = error
 dotnet_diagnostic.CA2016.severity = error
 
+[{src,analyzers,tests}/**/*.cs]
+dotnet_diagnostic.IDE0005.severity = error
+
+
 [src/**/Migrations/*.cs]
 generated_code = true
 

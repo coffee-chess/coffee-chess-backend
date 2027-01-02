@@ -1,5 +1,4 @@
-﻿using System.Security.Authentication;
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using CoffeeChess.Application.Games.Commands;
 using CoffeeChess.Application.Matchmaking.Commands;
 using CoffeeChess.Web.Models.ViewModels;

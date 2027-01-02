@@ -1,5 +1,4 @@
-﻿using CoffeeChess.Domain.Games.Exceptions;
-using CoffeeChess.Domain.Matchmaking.Enums;
+﻿using CoffeeChess.Domain.Matchmaking.Enums;
 using CoffeeChess.Domain.Matchmaking.Events;
 using CoffeeChess.Domain.Matchmaking.Exceptions;
 using CoffeeChess.Domain.Matchmaking.ValueObjects;

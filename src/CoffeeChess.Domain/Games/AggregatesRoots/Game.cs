@@ -1,5 +1,4 @@
-﻿using System.Text.Json.Serialization;
-using CoffeeChess.Domain.Games.Enums;
+﻿using CoffeeChess.Domain.Games.Enums;
 using CoffeeChess.Domain.Games.Events;
 using CoffeeChess.Domain.Games.Exceptions;
 using CoffeeChess.Domain.Games.Services.Interfaces;
