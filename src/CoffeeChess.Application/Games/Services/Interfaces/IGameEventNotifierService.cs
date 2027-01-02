@@ -1,5 +1,4 @@
-﻿using CoffeeChess.Application.Games.Dto;
-using CoffeeChess.Domain.Games.Enums;
+﻿using CoffeeChess.Domain.Games.Enums;
 using CoffeeChess.Domain.Players.AggregatesRoots;
 
 namespace CoffeeChess.Application.Games.Services.Interfaces;

@@ -1,6 +1,4 @@
-﻿using System.Security.Authentication;
-using System.Security.Claims;
-using CoffeeChess.Application.Chats.Queries;
+﻿using CoffeeChess.Application.Chats.Queries;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 

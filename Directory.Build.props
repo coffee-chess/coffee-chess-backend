@@ -2,6 +2,7 @@
   <PropertyGroup>
     <LangVersion>15.0</LangVersion>
     <Nullable>enable</Nullable>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
   </PropertyGroup>
 
   <Target Name="CheckCompilerSettings" BeforeTargets="CoreCompile"

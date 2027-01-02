@@ -1,5 +1,4 @@
 ﻿using System.Collections.Concurrent;
-using System.Text.Json.Serialization;
 using CoffeeChess.Domain.Chats.Events;
 using CoffeeChess.Domain.Chats.ValueObjects;
 using CoffeeChess.Domain.Shared.Abstractions;

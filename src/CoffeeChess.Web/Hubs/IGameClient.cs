@@ -1,6 +1,5 @@
 ﻿using CoffeeChess.Application.Games.Payloads;
 using CoffeeChess.Domain.Games.Enums;
-using CoffeeChess.Web.Models.ViewModels;
 
 namespace CoffeeChess.Web.Hubs;
 

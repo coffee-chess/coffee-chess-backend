@@ -7,7 +7,6 @@ using CoffeeChess.Domain.Games.Enums;
 using CoffeeChess.Domain.Games.Events;
 using CoffeeChess.Domain.Games.Repositories.Interfaces;
 using CoffeeChess.Domain.Players.AggregatesRoots;
-using CoffeeChess.Domain.Players.Exceptions;
 using CoffeeChess.Domain.Players.Repositories.Interfaces;
 using CoffeeChess.Domain.Players.Services.Interfaces;
 using MediatR;

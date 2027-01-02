@@ -1,6 +1,4 @@
-﻿using System.Text.Json.Serialization;
-
-namespace CoffeeChess.Domain.Shared.Abstractions;
+﻿namespace CoffeeChess.Domain.Shared.Abstractions;
 
 public abstract class AggregateRoot<TDomainEvent>
 {
