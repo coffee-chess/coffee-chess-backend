@@ -1,6 +1,6 @@
-namespace CoffeeChess.Analyzers.UnitTests.Domain.AnalyzerRunner;
+using Runner = CoffeeChess.Analyzers.UnitTests.Help.AnalyzerRunner;
 
-using CoffeeChess.Analyzers.UnitTests.Help;
+namespace CoffeeChess.Analyzers.UnitTests.Domain.AnalyzerRunner;
 
 public sealed class Analyze_WhenDeclaringAggregate_RejectsPublicSetters
 {
@@ -16,7 +16,7 @@ public sealed class Analyze_WhenDeclaringAggregate_RejectsPublicSetters
         const string contract = "namespace CoffeeChess.Domain.Shared.Abstractions { public abstract class AggregateRoot<T> {} }";
         var code = "class Game : CoffeeChess.Domain.Shared.Abstractions.AggregateRoot<int> { public int Id { get; " + source + " } }";
         // When
-        var diagnostics = await AnalyzerRunner.Analyze(analyzer, code, contract);
+        var diagnostics = await Runner.Analyze(analyzer, code, contract);
         // Then
         await Assert
             .That(diagnostics)

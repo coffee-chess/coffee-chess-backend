@@ -4,6 +4,17 @@ internal static class TestSource
 {
     internal const string Name = "Increment_WhenCalled_IncreasesValue";
 
+    internal const string Counter = """
+        namespace Model;
+
+        public class Counter
+        {
+            public int Value { get; private set; }
+
+            public void Increment() => Value++;
+        }
+        """;
+
     internal static string Create(
         string name = Name,
         string? display = "increment increases the value",
@@ -40,15 +51,4 @@ internal static class TestSource
             }
             """;
     }
-
-    internal const string Counter = """
-        namespace Model;
-
-        public class Counter
-        {
-            public int Value { get; private set; }
-
-            public void Increment() => Value++;
-        }
-        """;
 }

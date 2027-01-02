@@ -1,6 +1,6 @@
-namespace CoffeeChess.Domain.UnitTests.Games.Game;
+using GameEntity = CoffeeChess.Domain.Games.AggregatesRoots.Game;
 
-using CoffeeChess.Domain.Games.AggregatesRoots;
+namespace CoffeeChess.Domain.UnitTests.Games.Game;
 
 public sealed class AcceptDrawOffer_WhenOpponentOffersDraw_EndsGame
 {
@@ -9,7 +9,7 @@ public sealed class AcceptDrawOffer_WhenOpponentOffersDraw_EndsGame
     public async Task Check()
     {
         // Given
-        var game = new Game("game-1", "white", "black", TimeSpan.FromMinutes(5), TimeSpan.Zero);
+        var game = new GameEntity("game-1", "white", "black", TimeSpan.FromMinutes(5), TimeSpan.Zero);
         game.OfferADraw("white");
         // When
         game.AcceptDrawOffer("black");

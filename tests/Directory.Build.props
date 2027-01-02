@@ -1,5 +1,11 @@
 <Project>
   <Import Project="../Directory.Build.props" />
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);SA0001</NoWarn>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(RunAnalyzers)' != 'false'">
+    <PackageReference Include="StyleCop.Analyzers" PrivateAssets="all" />
+  </ItemGroup>
   <ItemGroup Condition="$(MSBuildProjectName.EndsWith('.UnitTests')) and '$(MSBuildProjectName)' != 'CoffeeChess.Analyzers.UnitTests' and '$(RunAnalyzers)' != 'false'">
     <ProjectReference Include="$(MSBuildThisFileDirectory)../analyzers/CoffeeChess.Analyzers/CoffeeChess.Analyzers.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />

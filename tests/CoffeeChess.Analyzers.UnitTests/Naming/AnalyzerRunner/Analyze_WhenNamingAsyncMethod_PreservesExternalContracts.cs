@@ -1,6 +1,6 @@
-namespace CoffeeChess.Analyzers.UnitTests.Naming.AnalyzerRunner;
+using Runner = CoffeeChess.Analyzers.UnitTests.Help.AnalyzerRunner;
 
-using CoffeeChess.Analyzers.UnitTests.Help;
+namespace CoffeeChess.Analyzers.UnitTests.Naming.AnalyzerRunner;
 
 public sealed class Analyze_WhenNamingAsyncMethod_PreservesExternalContracts
 {
@@ -14,7 +14,7 @@ public sealed class Analyze_WhenNamingAsyncMethod_PreservesExternalContracts
         // Given
         var analyzer = new AsyncSuffixAnalyzer();
         // When
-        var diagnostics = await AnalyzerRunner.Analyze(analyzer, source);
+        var diagnostics = await Runner.Analyze(analyzer, source);
         // Then
         await Assert
             .That(diagnostics)

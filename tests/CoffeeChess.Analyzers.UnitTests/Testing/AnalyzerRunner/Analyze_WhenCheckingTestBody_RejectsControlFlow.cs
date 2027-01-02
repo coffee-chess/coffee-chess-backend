@@ -1,6 +1,7 @@
-namespace CoffeeChess.Analyzers.UnitTests.Testing.AnalyzerRunner;
-
 using CoffeeChess.Analyzers.UnitTests.Help;
+using Runner = CoffeeChess.Analyzers.UnitTests.Help.AnalyzerRunner;
+
+namespace CoffeeChess.Analyzers.UnitTests.Testing.AnalyzerRunner;
 
 public sealed class Analyze_WhenCheckingTestBody_RejectsControlFlow
 {
@@ -16,7 +17,7 @@ public sealed class Analyze_WhenCheckingTestBody_RejectsControlFlow
         var analyzer = new TestControlFlowAnalyzer();
         var code = TestSource.Create(when: source);
         // When
-        var diagnostics = await AnalyzerRunner.Analyze(analyzer, code, TestSource.Counter);
+        var diagnostics = await Runner.Analyze(analyzer, code, TestSource.Counter);
         // Then
         await Assert
             .That(diagnostics)

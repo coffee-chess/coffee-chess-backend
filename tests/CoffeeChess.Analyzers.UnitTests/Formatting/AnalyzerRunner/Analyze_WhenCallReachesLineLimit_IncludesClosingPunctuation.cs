@@ -1,6 +1,6 @@
-namespace CoffeeChess.Analyzers.UnitTests.Formatting.AnalyzerRunner;
+using Runner = CoffeeChess.Analyzers.UnitTests.Help.AnalyzerRunner;
 
-using CoffeeChess.Analyzers.UnitTests.Help;
+namespace CoffeeChess.Analyzers.UnitTests.Formatting.AnalyzerRunner;
 
 public sealed class Analyze_WhenCallReachesLineLimit_IncludesClosingPunctuation
 {
@@ -18,7 +18,7 @@ public sealed class Analyze_WhenCallReachesLineLimit_IncludesClosingPunctuation
         var padding = new string(' ', length - prefix.Length - suffix.Length);
         var code = padding + prefix + suffix;
         // When
-        var diagnostics = await AnalyzerRunner.Analyze(analyzer, code);
+        var diagnostics = await Runner.Analyze(analyzer, code);
         // Then
         await Assert
             .That(diagnostics)

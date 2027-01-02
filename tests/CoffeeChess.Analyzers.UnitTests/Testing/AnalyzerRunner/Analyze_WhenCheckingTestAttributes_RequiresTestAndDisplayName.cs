@@ -1,6 +1,7 @@
-namespace CoffeeChess.Analyzers.UnitTests.Testing.AnalyzerRunner;
-
 using CoffeeChess.Analyzers.UnitTests.Help;
+using Runner = CoffeeChess.Analyzers.UnitTests.Help.AnalyzerRunner;
+
+namespace CoffeeChess.Analyzers.UnitTests.Testing.AnalyzerRunner;
 
 public sealed class Analyze_WhenCheckingTestAttributes_RequiresTestAndDisplayName
 {
@@ -16,7 +17,7 @@ public sealed class Analyze_WhenCheckingTestAttributes_RequiresTestAndDisplayNam
         var analyzer = new TestMethodAnalyzer();
         var code = TestSource.Create(attributes: source, display: null);
         // When
-        var diagnostics = await AnalyzerRunner.Analyze(analyzer, code, TestSource.Counter);
+        var diagnostics = await Runner.Analyze(analyzer, code, TestSource.Counter);
         // Then
         await Assert
             .That(diagnostics)

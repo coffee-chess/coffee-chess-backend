@@ -1,7 +1,7 @@
-namespace CoffeeChess.Domain.UnitTests.Players.Player;
-
-using CoffeeChess.Domain.Players.AggregatesRoots;
 using CoffeeChess.Domain.Players.Events;
+using PlayerEntity = CoffeeChess.Domain.Players.AggregatesRoots.Player;
+
+namespace CoffeeChess.Domain.UnitTests.Players.Player;
 
 public sealed class UpdateRating_WhenRatingIncreases_RaisesPlayerRatingChanged
 {
@@ -10,7 +10,7 @@ public sealed class UpdateRating_WhenRatingIncreases_RaisesPlayerRatingChanged
     public async Task Check()
     {
         // Given
-        var player = new Player("player-1", "Alice", 1200);
+        var player = new PlayerEntity("player-1", "Alice", 1200);
         // When
         player.UpdateRating(1250);
         // Then

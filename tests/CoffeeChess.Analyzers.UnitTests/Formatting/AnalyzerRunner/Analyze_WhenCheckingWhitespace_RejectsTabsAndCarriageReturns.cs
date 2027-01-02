@@ -1,6 +1,6 @@
-namespace CoffeeChess.Analyzers.UnitTests.Formatting.AnalyzerRunner;
+using Runner = CoffeeChess.Analyzers.UnitTests.Help.AnalyzerRunner;
 
-using CoffeeChess.Analyzers.UnitTests.Help;
+namespace CoffeeChess.Analyzers.UnitTests.Formatting.AnalyzerRunner;
 
 public sealed class Analyze_WhenCheckingWhitespace_RejectsTabsAndCarriageReturns
 {
@@ -14,7 +14,7 @@ public sealed class Analyze_WhenCheckingWhitespace_RejectsTabsAndCarriageReturns
         // Given
         var analyzer = new WhitespaceAnalyzer();
         // When
-        var diagnostics = await AnalyzerRunner.Analyze(analyzer, source);
+        var diagnostics = await Runner.Analyze(analyzer, source);
         // Then
         await Assert
             .That(diagnostics)
