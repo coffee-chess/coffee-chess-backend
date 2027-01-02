@@ -21,7 +21,7 @@ internal static class AnalyzerRunner
         var trees = sources.Select((source, index) =>
             CSharpSyntaxTree.ParseText(source, path: index == 0 ? TestSource.Name + ".cs" : $"Sample{index}.cs"));
         var compilation = CSharpCompilation.Create(
-            analyzer is TestAnalyzer ? "CoffeeChess.Domain.UnitTests" : "CoffeeChess.Domain",
+            analyzer is TestProjectAnalyzer ? "CoffeeChess.Domain.UnitTests" : "CoffeeChess.Domain",
             trees,
             References,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));

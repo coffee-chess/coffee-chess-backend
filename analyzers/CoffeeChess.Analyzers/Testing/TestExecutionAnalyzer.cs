@@ -1,25 +1,58 @@
-using System.Linq;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Operations;
 
 namespace CoffeeChess.Analyzers;
 
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class TestExecutionAnalyzer() : TestRuleAnalyzer(Error("CC2004", "Remove Skip and NotInParallel from unit tests"))
+public sealed class TestExecutionAnalyzer() : TestProjectAnalyzer(Error(
+    "CC2004",
+    "Remove test skipping, explicit execution or parallelism restrictions"))
 {
-    private protected override void Check(UnitTest test)
+    private protected override void RegisterChecks(CompilationStartAnalysisContext start)
     {
-        var method = test.Symbol;
-        foreach (var attribute in method
-            .GetAttributes()
-            .Concat(method.ContainingType.GetAttributes())
-            .Concat(method.ContainingAssembly.GetAttributes()))
+        start.RegisterSyntaxNodeAction(CheckAttribute, SyntaxKind.Attribute);
+        start.RegisterSymbolAction(CheckBaseType, SymbolKind.NamedType);
+        start.RegisterOperationAction(CheckCall, OperationKind.Invocation);
+    }
+
+    private static bool IsSkipAttribute(INamedTypeSymbol? type)
+    {
+        while (type != null)
         {
-            if (attribute.AttributeClass?.ToDisplayString() is "TUnit.Core.SkipAttribute" or "TUnit.Core.NotInParallelAttribute")
+            if (type.ToDisplayString() == "TUnit.Core.SkipAttribute")
             {
-                var syntax = attribute.ApplicationSyntaxReference?.GetSyntax(test.Context.CancellationToken);
-                Report(test, syntax?.GetLocation());
+                return true;
             }
+            type = type.BaseType;
+        }
+        return false;
+    }
+
+    private void CheckAttribute(SyntaxNodeAnalysisContext context)
+    {
+        var type = context.SemanticModel.GetSymbolInfo(context.Node, context.CancellationToken).Symbol?.ContainingType;
+        if (IsSkipAttribute(type) || type?.ToDisplayString() is "TUnit.Core.ExplicitAttribute" or "TUnit.Core.NotInParallelAttribute")
+        {
+            context.ReportDiagnostic(Diagnostic.Create(Rule, context.Node.GetLocation()));
+        }
+    }
+
+    private void CheckBaseType(SymbolAnalysisContext context)
+    {
+        if (IsSkipAttribute(((INamedTypeSymbol)context.Symbol).BaseType))
+        {
+            context.ReportDiagnostic(Diagnostic.Create(Rule, context.Symbol.Locations[0]));
+        }
+    }
+
+    private void CheckCall(OperationAnalysisContext context)
+    {
+        var method = ((IInvocationOperation)context.Operation).TargetMethod;
+        if (method.Name is "Test" or "When" or "Unless" && method.ContainingType.ToDisplayString() == "TUnit.Core.Skip")
+        {
+            context.ReportDiagnostic(Diagnostic.Create(Rule, context.Operation.Syntax.GetLocation()));
         }
     }
 }
