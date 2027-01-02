@@ -10,4 +10,8 @@
     <PackageReference Include="StyleCop.Analyzers" PrivateAssets="all" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
   </ItemGroup>
+  <ItemGroup Condition="'$(SelfAnalyzer)' != ''">
+    <Analyzer Include="$(SelfAnalyzer)" />
+    <AdditionalFiles Include="../event-verbs.txt" />
+  </ItemGroup>
 </Project>
