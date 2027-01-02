@@ -17,6 +17,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '11.0.x'
       - name: Compare unit tests with the merge base
         id: compare
         shell: bash
@@ -25,7 +28,14 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           report="$RUNNER_TEMP/removed-tests.txt"
-          bash .github/scripts/removed-tests.sh "$BASE" "$HEAD_SHA" > "$report"
+          base=$(git merge-base "$BASE" "$HEAD_SHA")
+          for revision in "$base" "$HEAD_SHA"; do
+            if git cat-file -e "$revision:tests"; then
+              git archive --format=tar "$revision" tests > "$RUNNER_TEMP/$revision.tar"
+            fi
+          done
+          dotnet run --file .github/scripts/CompareTests.cs -- \
+            "$RUNNER_TEMP/$base.tar" "$RUNNER_TEMP/$HEAD_SHA.tar" "$report"
           if [[ -s "$report" ]]; then
             echo "removed=true" >> "$GITHUB_OUTPUT"
             sed 's/^/    /' "$report" >> "$GITHUB_STEP_SUMMARY"
@@ -39,7 +49,7 @@ jobs:
         run: |
           report="$RUNNER_TEMP/removed-tests.txt"
           count=$(wc -l < "$report")
-          title="Removed unit tests and cases: $count"
+          title="Removed or changed tests: $count"
           summary=$(head -c 48000 "$report" | sed 's/^/    /')
 
           gh api "repos/$GITHUB_REPOSITORY/check-runs" --silent \
